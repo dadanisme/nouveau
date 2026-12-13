@@ -249,6 +249,11 @@ const id: Translations = {
       one: '%{count} transaksi dari perangkat ini kini ada di akun Anda.',
       other: '%{count} transaksi dari perangkat ini kini ada di akun Anda.',
     },
+    failedTitle: 'Belum Masuk ke Akun Anda',
+    failedMessage:
+      'Transaksi dari perangkat ini belum ditambahkan ke akun Anda. Tidak ada yang hilang: semuanya masih aman di perangkat ini. Periksa koneksi Anda lalu coba lagi, atau kami akan mencobanya lagi saat Anda membuka aplikasi berikutnya.',
+    tryAgain: 'Coba Lagi',
+    notNow: 'Nanti Saja',
   },
   currencyNames: {
     IDR: 'Rupiah Indonesia',
@@ -512,6 +517,8 @@ const id: Translations = {
     notConfirmedMessage: 'Langganan Premium Anda belum sampai ke Nouveau. Coba lagi sebentar lagi.',
     upgrade: 'Tingkatkan ke Premium',
     manage: 'Kelola Langganan',
+    manageFailed: 'Gagal Membuka Langganan',
+    manageFailedMessage: 'Coba lagi, atau kelola langganan Anda di pengaturan %{store}.',
     manageFooter: 'Ganti paket atau batalkan di pengaturan %{store}.',
     statusLoadFailed: 'Gagal memuat status Premium Anda.',
     status: {
@@ -541,6 +548,8 @@ const id: Translations = {
   legal: {
     terms: 'Ketentuan Penggunaan',
     privacy: 'Kebijakan Privasi',
+    openFailed: 'Gagal Membuka Halaman',
+    openFailedMessage: 'Periksa koneksi Anda dan coba lagi.',
     signUpAgreement:
       'Dengan mendaftar, Anda menyetujui Ketentuan Penggunaan dan Kebijakan Privasi.',
     signInAgreement:
@@ -668,6 +677,8 @@ const id: Translations = {
     revoke: 'Cabut',
     copyToken: 'Salin token',
     tokenCopied: 'Disalin',
+    copyFailed: 'Gagal menyalin token',
+    copyFailedMessage: 'Silakan coba lagi.',
     inviteCreated: 'Undangan dibuat',
     inviteShareHint:
       'Bagikan token ini kepada penerima. Mereka akan menempelkannya di layar terima.',

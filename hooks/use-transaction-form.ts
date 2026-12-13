@@ -12,6 +12,7 @@ import { confirmDestructive } from '@/lib/confirm-destructive';
 import i18n from '@/lib/i18n';
 import { dismissKeyboard } from '@/lib/keyboard';
 import { goBackOrHome } from '@/lib/navigation';
+import { queueReviewPrompt, recordSavedTransaction } from '@/lib/store-review';
 import { k } from '@/locales/keys';
 import { useCategories } from '@/hooks/use-categories';
 import { useClassifyDescription } from '@/hooks/use-classify-description';
@@ -311,10 +312,14 @@ export function useTransactionForm(transactionId?: string, initialDate?: string)
         {
           onSuccess: () => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            // Every new transaction counts toward the rating prompt; only a plain Save asks, once
+            // the sheet has closed (never on edit, delete or Save & Add More).
+            recordSavedTransaction();
             if (mode === 'add-more') {
               resetForm();
             } else {
               leave(() => goBackOrHome());
+              queueReviewPrompt();
             }
           },
           onError: (error) => {

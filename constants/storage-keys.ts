@@ -20,3 +20,12 @@ export const PREMIUM_PAYWALL_PENDING_KEY = 'premium_paywall_pending';
 
 /** The accounts (a JSON array of user ids) the onboarding paywall was shown to, so it never repeats. */
 export const PREMIUM_PAYWALL_SHOWN_KEY = 'premium_paywall_shown';
+
+/**
+ * App Store rating prompt (`lib/store-review.ts`): when the app was first launched on this device
+ * (epoch ms), how many new transactions were saved here, and when the review was last requested
+ * (epoch ms). All local, never sent anywhere.
+ */
+export const REVIEW_INSTALLED_AT_KEY = 'review_installed_at';
+export const REVIEW_SAVED_COUNT_KEY = 'review_saved_count';
+export const REVIEW_LAST_REQUESTED_AT_KEY = 'review_last_requested_at';

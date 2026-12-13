@@ -259,6 +259,11 @@ const en = {
       one: '%{count} transaction from this device is now in your account.',
       other: '%{count} transactions from this device are now in your account.',
     },
+    failedTitle: 'Not in Your Account Yet',
+    failedMessage:
+      "Your transactions from this device haven't been added to your account yet. Nothing was lost: they're all still safe on this device. Check your connection and try again, or we'll try again the next time you open the app.",
+    tryAgain: 'Try Again',
+    notNow: 'Not Now',
   },
   currencyNames: {
     IDR: 'Indonesian Rupiah',
@@ -524,6 +529,8 @@ const en = {
       "Your Premium subscription hasn't reached Nouveau yet. Try again in a moment.",
     upgrade: 'Upgrade to Premium',
     manage: 'Manage Subscription',
+    manageFailed: "Couldn't Open Subscriptions",
+    manageFailedMessage: 'Try again, or manage your subscription in your %{store} settings.',
     manageFooter: 'Change your plan or cancel in your %{store} settings.',
     statusLoadFailed: "Couldn't load your Premium status.",
     status: {
@@ -556,6 +563,8 @@ const en = {
   legal: {
     terms: 'Terms of Use',
     privacy: 'Privacy Policy',
+    openFailed: "Couldn't Open Page",
+    openFailedMessage: 'Check your connection and try again.',
     // Under Sign Up's actions (email, Apple and Google), above the two links.
     signUpAgreement: 'By signing up, you agree to the Terms of Use and Privacy Policy.',
     // Under Login's actions: Apple and Google create an account on first use there too.
@@ -685,6 +694,8 @@ const en = {
     revoke: 'Revoke',
     copyToken: 'Copy token',
     tokenCopied: 'Copied',
+    copyFailed: "Couldn't copy token",
+    copyFailedMessage: 'Please try again.',
     inviteCreated: 'Invite created',
     inviteShareHint: 'Share this token with the invitee. They will paste it on the accept screen.',
     accept: 'Accept',

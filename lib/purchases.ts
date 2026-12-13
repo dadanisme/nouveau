@@ -64,6 +64,7 @@ function configure(appUserID: string): boolean {
   if (!isPurchasesAvailable()) return false;
   try {
     Purchases.configure({ apiKey: API_KEY!, appUserID });
+    // Dev-only log noise reduction; failing to set it changes nothing for the person.
     if (__DEV__) void Purchases.setLogLevel(LOG_LEVEL.WARN).catch(() => {});
     Purchases.addCustomerInfoUpdateListener((info) => {
       customerInfoListeners.forEach((listener) => listener(info));
@@ -122,6 +123,7 @@ export function subscribePurchasesIdentity(listener: () => void): () => void {
 export function identifyPurchases(userId: string | null): Promise<string | null> {
   // One change at a time, in order: a quick sign-out and sign-in can't interleave logOut/logIn.
   const next = identityQueue.then(() => applyIdentity(userId));
+  // The caller gets `next`'s own rejection; the queue just must not stay rejected for the next one.
   identityQueue = next.catch(() => null);
   return next;
 }
@@ -269,7 +271,7 @@ export async function getPremiumOffering(): Promise<PremiumOffering | null> {
       Purchases.checkTrialOrIntroductoryPriceEligibility(ids),
       PURCHASES_TIMEOUT_MS,
       'RevenueCat trial eligibility timed out',
-    ).catch(() => ({}));
+    ).catch(() => ({})); // Unknown eligibility just means no free-trial wording; the plans still show.
   }
   const toPlan = (plan: PremiumPlan, pkg: PurchasesPackage | null): PremiumPackage | null => {
     if (!pkg) return null;
@@ -354,6 +356,7 @@ export async function openSubscriptionManagement(): Promise<void> {
   }
   let url: string | null = null;
   if (configured) {
+    // No customer info: fall back to the store's generic subscriptions page below.
     url = (await Purchases.getCustomerInfo().catch(() => null))?.managementURL ?? null;
   }
   await Linking.openURL(

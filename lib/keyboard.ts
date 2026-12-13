@@ -62,5 +62,6 @@ export async function dismissKeyboard(): Promise<void> {
   // Marked unfocused first, so the blur event this causes isn't taken for a transient loss.
   isFocused = false;
   lostFocusAt = 0;
+  // A field that unmounted or isn't ready can't blur; the keyboard is closing anyway.
   await field().catch(() => undefined);
 }
