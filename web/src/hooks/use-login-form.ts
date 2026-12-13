@@ -1,12 +1,18 @@
+import { getRouteApi } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { useSignInWithEmail, useSignInWithGoogle } from '@/hooks/use-auth';
+import { useSignInWithApple, useSignInWithEmail, useSignInWithGoogle } from '@/hooks/use-auth';
 import { copy } from '@/locales';
 import { classifyAuthError } from '@/utils/auth';
 
+const loginRoute = getRouteApi('/login');
+
 export function useLoginForm() {
+  // Where to land after signing in (an invite link); already sanitised by the route.
+  const { redirect: redirectPath } = loginRoute.useSearch();
   const signInWithEmail = useSignInWithEmail();
   const signInWithGoogle = useSignInWithGoogle();
+  const signInWithApple = useSignInWithApple();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +22,8 @@ export function useLoginForm() {
   // the field is edited afterwards.
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
 
-  const isSubmitting = signInWithEmail.isPending || signInWithGoogle.isPending;
+  const isSubmitting =
+    signInWithEmail.isPending || signInWithGoogle.isPending || signInWithApple.isPending;
 
   const handleError = (err: unknown, attemptedEmail?: string) => {
     setError(err instanceof Error ? err.message : copy.common.unexpectedError);
@@ -43,7 +50,13 @@ export function useLoginForm() {
   const submitGoogle = () => {
     setError(null);
     setUnconfirmedEmail(null);
-    signInWithGoogle.mutate(undefined, { onError: (err) => handleError(err) });
+    signInWithGoogle.mutate({ redirectPath }, { onError: (err) => handleError(err) });
+  };
+
+  const submitApple = () => {
+    setError(null);
+    setUnconfirmedEmail(null);
+    signInWithApple.mutate({ redirectPath }, { onError: (err) => handleError(err) });
   };
 
   return {
@@ -58,5 +71,6 @@ export function useLoginForm() {
     isSubmitting,
     submit,
     submitGoogle,
+    submitApple,
   };
 }

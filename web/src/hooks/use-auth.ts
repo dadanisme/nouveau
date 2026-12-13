@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 import { pendingDeletes } from '@/lib/pending-deletes';
 import { supabase } from '@/lib/supabase';
 import { copy } from '@/locales';
+import { oauthRedirectUrl } from '@/utils/redirect';
 
 export const SESSION_QUERY_KEY = ['auth-session'] as const;
 
@@ -69,13 +70,31 @@ export function useSignUpWithEmail() {
   });
 }
 
+interface OAuthSignInVariables {
+  /** Where to land after signing in (an invite link); an unsafe value falls back to the origin. */
+  redirectPath?: string;
+}
+
 export function useSignInWithGoogle() {
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ redirectPath }: OAuthSignInVariables = {}) => {
       // Full-page redirect to Google; the session is picked up from the URL on return.
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: oauthRedirectUrl(window.location.origin, redirectPath) },
+      });
+      if (error) throw error;
+    },
+  });
+}
+
+export function useSignInWithApple() {
+  return useMutation({
+    mutationFn: async ({ redirectPath }: OAuthSignInVariables = {}) => {
+      // Same full-page redirect as Google. Needs the Apple provider enabled in Supabase Auth.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'apple',
+        options: { redirectTo: oauthRedirectUrl(window.location.origin, redirectPath) },
       });
       if (error) throw error;
     },

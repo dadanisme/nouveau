@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 
 import { AuthLayout } from '@/components/auth/auth-layout';
+import { AppleIcon } from '@/components/auth/apple-icon';
 import { FormMessage } from '@/components/auth/form-message';
 import { GoogleIcon } from '@/components/auth/google-icon';
 import { PasswordInput } from '@/components/auth/password-input';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLoginForm } from '@/hooks/use-login-form';
+import { APPLE_SIGNIN_ENABLED } from '@/lib/features';
 import { copy } from '@/locales';
 
 export function LoginForm() {
@@ -91,6 +93,20 @@ export function LoginForm() {
         <GoogleIcon className="size-4" />
         {copy.login.signInWithGoogle}
       </Button>
+
+      {APPLE_SIGNIN_ENABLED && (
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="mt-3 w-full bg-card"
+          onClick={form.submitApple}
+          disabled={form.isSubmitting}
+        >
+          <AppleIcon className="size-4" />
+          {copy.login.signInWithApple}
+        </Button>
+      )}
 
       <p className="mt-6 text-center text-muted-foreground">
         {copy.login.noAccount}{' '}

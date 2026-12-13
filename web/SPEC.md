@@ -10,7 +10,7 @@ Desktop web client for Nouveau. Agreed with the owner on 2026-10-01. This file i
 ### v1 scope
 
 - Login with email/password and Google OAuth (Supabase redirect flow), plus a signup page.
-- Workspace switcher (switch only; creating workspaces stays on mobile).
+- Workspace switcher, plus shared workspaces: create, manage (rename, currency, members, invites, leave, delete) and accept invitations (`/workspaces`, `/invite`). See Post-v1: shared workspaces.
 - Transactions table
   - Opens on the current month with previous/next navigation (totals match mobile).
   - Date-range filter and search widen it to any period.
@@ -23,6 +23,7 @@ Desktop web client for Nouveau. Agreed with the owner on 2026-10-01. This file i
 - AI category suggestion from the description via `/api/classify-description`, same behaviour as mobile.
 - Receipt proofs: view and download only, in the side panel (`/api/proofs/:transactionId`).
 - Summary strip above the table: income, expense, net, plus a collapsible category breakdown. Clicking a category filters the table. Totals follow the active filters.
+- Insights page (`/insights`, added after v1): month or year, headline, summary, a monthly spending chart (year only) and spending/income by category. See Post-v1: insights.
 - Category management (create, edit, delete, icon, colour).
 - Profile and sign out.
 - Dark mode (added after v1): System, Light or Dark, chosen on the Profile page.
@@ -34,7 +35,7 @@ Desktop web client for Nouveau. Agreed with the owner on 2026-10-01. This file i
 
 ### Out of v1
 
-Separate insights page, receipt scanning/upload, attaching proofs, workspace admin (members, invites, settings, create), subscriptions, CSV import/export, command palette.
+Receipt scanning/upload, attaching proofs, subscriptions, CSV import/export, command palette.
 
 ## Design
 
@@ -79,7 +80,7 @@ Record non-obvious choices made during the build here, with the reason.
 - **Cache clearing on sign-out lives in the auth listener** (on `SIGNED_OUT`), not in `useSignOut` as on mobile, so a sign-out in another tab is handled too. It also removes the stored workspace id.
 - **Workspace resolution is derived, not imperative.** Mobile resolves the active workspace with effects that call Supabase directly and recover from stale ids. Web derives it from two queries (my workspaces, my profile): stored id if still a member, else `users.active_workspace_id`, else the first workspace (personal first). Same localStorage key (`active_workspace_id`) and the same write to `users.active_workspace_id` on switch. Difference: web does not null out a stale `users.active_workspace_id` on the server; it just ignores it.
 - **Sign-up passes `emailRedirectTo: window.location.origin`** so the confirmation link returns to the web app (mobile sends none and falls back to the Supabase Site URL). The origin must be in Supabase's redirect allow-list or Supabase falls back to the Site URL. Sign-up also turns Supabase's silent "user with no identities" duplicate response into an "already registered" error.
-- **Form errors are inline** rather than mobile's modal alert. No Apple button (it is disabled on mobile).
+- **Form errors are inline** rather than mobile's modal alert. Sign in with Apple is a redirect flow (`signInWithOAuth`) behind the build-time flag `VITE_APPLE_SIGNIN_ENABLED`, hidden until the Apple provider is configured in Supabase.
 - **Hand-rolled sidebar instead of shadcn's `sidebar` block.** That block brings mobile sheets, cookies and collapse state we do not need for a desktop-only shell. shadcn primitives used: button, input, label, dropdown-menu, avatar (style `radix-nova`).
 - **Theme**: `src/index.css` has a palette layer (values from `constants/colors.ts`) and a semantic layer (shadcn token names) that only references the palette; dark mode later is a `.dark` block reassigning the semantic layer. `--primary-foreground` is gray-900 because white on amber fails contrast. Borders and hover surfaces are translucent gray-900 rather than gray-200/100, which look cold on the cream background. Extra tokens: `income`, `expense`, `primary-soft`, `primary-strong`. Font is Inter (self-hosted via `@fontsource-variable/inter`), radius 6px.
 - **ESLint, not the Vite template's new default (oxlint)**, to match the spec and the mobile app. TypeScript 6 / Vite 8 came from the current template.
@@ -180,3 +181,22 @@ Record non-obvious choices made during the build here, with the reason.
 
 - **The web supports Indonesian and English, default Indonesian.** Chosen on the Profile page (Indonesia / English), stored in localStorage under `language_preference`; nothing stored or an invalid value means Indonesian, never the browser language. It belongs to the browser, not the account. Logic: `utils/language.ts`, `lib/language-storage.ts`, `hooks/use-language.ts`, `locales/index.ts`. `document.documentElement.lang` follows the choice.
 - **Copy** lives in `src/locales/en.ts` (source of truth) and `id.ts` (typed against it, same tone as the iOS app). Dates and the calendar follow the language. Category names are user data and are not translated; CSV headers stay English.
+
+### Post-v1: insights
+
+- **Route `/insights`** under `_app`, with a sidebar entry. The period is in the URL: `?mode=month|year&year=YYYY&month=1-12`, all optional (missing means the current month or year); invalid values fall back to the current one. Stepping uses `replace`, so it does not fill the history. The Transactions page keeps its own month in local state, so the two are not linked.
+- **Same figures as mobile, computed in the browser**: the period's and the previous period's transactions come from `useTransactions` (home currency, `home_amount`), and `utils/insights.ts` ports mobile's headline (spent / less / more / same, biggest category change, `utils/insights-summary.ts`), monthly trend and nice axis ticks. Strings are in the `insights` copy block in both languages. The 1000-row cap does not apply: `useTransactions` pages through the whole period.
+- **Differences from mobile**: the chart is a hand-written inline SVG (no chart library; about 9 kB for the whole page chunk), sized to its container, with a visually hidden table for screen readers; summary and category rows show full amounts (web has the room), only the headline and the chart axis use compact ones ("Rp4,2Jt"); a failed previous-period query only drops the comparison; rows waiting behind the Undo toast are left out. Category bars fill by share of that type's total.
+- **No drill-down**: category rows are not links, because the Transactions page has no category filter in the URL (it is local state). Adding one would be a change to that page.
+- **Not verified against a real account**; no document title mechanism exists in the app, so none was added. Page views are already tracked by path (`/insights`), without the period.
+
+### Post-v1: shared workspaces
+
+- **Routes** under `_app`: `/workspaces` (my invitations on top, then the active workspace: details, members, invite form, sent invites, leave or delete) and `/invite?token=` (shows the invite and joins only when the person presses Accept, then replaces the URL with `/` so the token leaves the address bar). "Create workspace" and "Manage workspaces" are items in the sidebar switcher; a dot and a count show pending invitations.
+- **Same backend as mobile**: RPCs `create_workspace`, `create_workspace_invite` (168 hours), `accept_workspace_invite`, `decline_workspace_invite`; plain table calls for rename/currency, delete, revoke, remove and leave; members through the `workspace_member_profiles` view; my invitations are `workspace_invites` with `status = pending` and my lowercased email. No migrations.
+- **Rules**: only the owner invites, renames, changes the currency, removes others, revokes and deletes; the owner cannot leave; personal workspaces cannot be shared, left or deleted (the UI hides those). After leaving or deleting the active workspace the app switches to the personal one. A delete that fails with Postgres 23503 says the workspace still has data.
+- **No email-less invite code.** Mobile has none either: every invite is for one email. After `create_workspace_invite` the owner gets the token, a copy-link and a copy-token button (`<origin>/invite?token=...`). The link only works for the invited email and expires in 7 days; the invitee also sees it in their Invitations list, and can paste a link or token there. The token lives in component state only: not in localStorage, logs or analytics (page views are path-only, so `/invite?token=` is recorded as `/invite`; covered by tests).
+- **Signed-out invite links** go to `/login?redirect=/invite?token=...` and come back after sign-in. `utils/redirect.ts` only accepts same-origin relative paths (one leading `/`, no `//`, backslashes, control characters or absolute URLs, never an auth page) and the guard only attaches the return path for `/invite`. Email sign-in returns through the login route; Google and Apple pass it in the OAuth `redirectTo`, which Supabase falls back from to its Site URL if the redirect allow-list rejects it. The sign-up page does not carry it: a new account finds the invite in its Invitations list (same email).
+- **Row-level security "0 rows" is detected**: updates and deletes ask for `count: 'exact'`, and a count of 0 is shown as "you don't have permission" instead of a false success.
+- **Error mapping** (`utils/workspace-errors.ts`): code 23503 is "still has data", 42501 is not allowed; otherwise the server message is matched by keyword (expired, revoked, accepted, already a member, invalid email, different email, owner only, permission, not found) to friendly copy in both languages; an unmatched message is shown as the server sent it, and an empty one falls back to the generic error.
+- **Not verified against the real backend**: the RPCs' exact error texts, the RLS behaviour and Supabase's redirect allow-list for the OAuth return path were not exercised.

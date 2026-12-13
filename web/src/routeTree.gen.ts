@@ -16,7 +16,10 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
+import { Route as AppInsightsRouteImport } from './routes/_app/insights'
+import { Route as AppInviteRouteImport } from './routes/_app/invite'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as AppWorkspacesRouteImport } from './routes/_app/workspaces'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -52,9 +55,24 @@ const AppCategoriesRoute = AppCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInsightsRoute = AppInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInviteRoute = AppInviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspacesRoute = AppWorkspacesRouteImport.update({
+  id: '/workspaces',
+  path: '/workspaces',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -65,7 +83,10 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/categories': typeof AppCategoriesRoute
+  '/insights': typeof AppInsightsRoute
+  '/invite': typeof AppInviteRoute
   '/profile': typeof AppProfileRoute
+  '/workspaces': typeof AppWorkspacesRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -73,7 +94,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/categories': typeof AppCategoriesRoute
+  '/insights': typeof AppInsightsRoute
+  '/invite': typeof AppInviteRoute
   '/profile': typeof AppProfileRoute
+  '/workspaces': typeof AppWorkspacesRoute
   '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -84,7 +108,10 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_app/categories': typeof AppCategoriesRoute
+  '/_app/insights': typeof AppInsightsRoute
+  '/_app/invite': typeof AppInviteRoute
   '/_app/profile': typeof AppProfileRoute
+  '/_app/workspaces': typeof AppWorkspacesRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -96,7 +123,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/categories'
+    | '/insights'
+    | '/invite'
     | '/profile'
+    | '/workspaces'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -104,7 +134,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/categories'
+    | '/insights'
+    | '/invite'
     | '/profile'
+    | '/workspaces'
     | '/'
   id:
     | '__root__'
@@ -114,7 +147,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_app/categories'
+    | '/_app/insights'
+    | '/_app/invite'
     | '/_app/profile'
+    | '/_app/workspaces'
     | '/_app/'
   fileRoutesById: FileRoutesById
 }
@@ -177,6 +213,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCategoriesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/insights': {
+      id: '/_app/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AppInsightsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/invite': {
+      id: '/_app/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof AppInviteRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/profile': {
       id: '/_app/profile'
       path: '/profile'
@@ -184,18 +234,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/workspaces': {
+      id: '/_app/workspaces'
+      path: '/workspaces'
+      fullPath: '/workspaces'
+      preLoaderRoute: typeof AppWorkspacesRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppCategoriesRoute: typeof AppCategoriesRoute
+  AppInsightsRoute: typeof AppInsightsRoute
+  AppInviteRoute: typeof AppInviteRoute
   AppProfileRoute: typeof AppProfileRoute
+  AppWorkspacesRoute: typeof AppWorkspacesRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCategoriesRoute: AppCategoriesRoute,
+  AppInsightsRoute: AppInsightsRoute,
+  AppInviteRoute: AppInviteRoute,
   AppProfileRoute: AppProfileRoute,
+  AppWorkspacesRoute: AppWorkspacesRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
