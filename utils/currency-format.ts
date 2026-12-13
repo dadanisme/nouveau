@@ -46,6 +46,7 @@ export function currencySymbolIn(currency: string, tag: string): string {
     }).formatToParts(0);
     return parts.find((part) => part.type === 'currency')?.value ?? currency;
   } catch {
+    // An unknown currency code throws a RangeError: the code itself stands in for the symbol.
     return currency;
   }
 }

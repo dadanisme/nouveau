@@ -150,6 +150,7 @@ export function formatForeignAmount(value: number, currency: string): string {
   try {
     return value.toLocaleString(getDateLocale(), { style: 'currency', currency });
   } catch {
+    // An unknown currency code throws a RangeError: show it as a plain code and number.
     return `${currency} ${value.toLocaleString(getDateLocale())}`;
   }
 }

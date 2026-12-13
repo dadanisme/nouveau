@@ -8,17 +8,16 @@
    let imageContentType: String = UTType.image.identifier
    let videoContentType: String = UTType.movie.identifier
    let textContentType: String = UTType.text.identifier
-@@ -52,7 +53,9 @@
+@@ -52,7 +53,8 @@
          dismissWithError(message: "No content found")
          return
        }
 +      self.processedCount = 0
        for (index, attachment) in (attachments).enumerated() {
-+        NSLog("[DEBUG] Attachment %d: types = %@", index, attachment.registeredTypeIdentifiers)
          if attachment.hasItemConformingToTypeIdentifier(imageContentType) {
            await handleImages(content: content, attachment: attachment, index: index)
          } else if attachment.hasItemConformingToTypeIdentifier(videoContentType) {
-@@ -112,16 +115,8 @@
+@@ -112,16 +114,8 @@
          as? String
        {
          Task { @MainActor in
@@ -36,7 +35,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load text content !\(String(describing: content))")
-@@ -135,16 +130,8 @@
+@@ -135,16 +129,8 @@
      Task.detached {
        if let item = try! await attachment.loadItem(forTypeIdentifier: self.urlContentType) as? URL {
          Task { @MainActor in
@@ -54,7 +53,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load url content !\(String(describing: content))")
-@@ -163,7 +150,6 @@
+@@ -163,7 +149,6 @@
          as? NSDictionary
        {
          Task { @MainActor in
@@ -62,7 +61,7 @@
            if let results = item[NSExtensionJavaScriptPreprocessingResultsKey]
              as? NSDictionary
            {
-@@ -172,19 +158,12 @@
+@@ -172,19 +157,12 @@
              )
              self.sharedWebUrl.append(
                WebUrl(url: results["baseURI"] as! String, meta: results["meta"] as! String))
@@ -83,7 +82,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load preprocessing content !\(String(describing: content))")
-@@ -311,13 +290,7 @@
+@@ -311,13 +289,7 @@
                  mimeType: mimeType, type: .image))
            }
  
@@ -98,7 +97,7 @@
          }
        } catch {
          NSLog("[ERROR] handleImages: Exception loading image item: \(error)")
-@@ -396,14 +369,7 @@
+@@ -396,14 +368,7 @@
              self.sharedMedia.append(sharedFile)
            }
  
@@ -114,7 +113,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load video content !\(String(describing: content))")
-@@ -465,11 +431,46 @@
+@@ -465,11 +430,45 @@
            type: .file))
      }
  
@@ -125,7 +124,6 @@
 +
 +  private func attachmentProcessed(content: NSExtensionItem) {
 +    self.processedCount += 1
-+    NSLog("[DEBUG] attachmentProcessed: %d / %d", self.processedCount, content.attachments?.count ?? 0)
 +    if self.processedCount == content.attachments?.count ?? 0 {
 +      self.saveAndRedirect()
 +    }

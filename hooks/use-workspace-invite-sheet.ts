@@ -57,12 +57,21 @@ export function useWorkspaceInviteSheet() {
   async function copyToken() {
     if (!createdToken) return;
     const token = createdToken;
-    await Clipboard.setStringAsync(token);
+    try {
+      await Clipboard.setStringAsync(token);
+    } catch {
+      showAlertDialog(i18n.t(k.workspace.copyFailed), i18n.t(k.workspace.copyFailedMessage));
+      return;
+    }
     setIsCopied(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setTimeout(async () => {
-      if ((await Clipboard.getStringAsync()) === token) {
-        await Clipboard.setStringAsync('');
+      try {
+        if ((await Clipboard.getStringAsync()) === token) {
+          await Clipboard.setStringAsync('');
+        }
+      } catch {
+        // Best-effort hygiene a minute later; nobody is waiting on it, so a failure stays silent.
       }
     }, CLIPBOARD_CLEAR_DELAY_MS);
   }

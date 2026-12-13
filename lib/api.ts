@@ -65,6 +65,7 @@ export async function authenticatedFetch<T>(url: string, options?: RequestInit):
             ? message
             : undefined;
     } catch {
+      // Not a JSON error body (a proxy or gateway page): the raw text, or the status, still throws.
       message = body || `Request failed with status ${response.status}`;
     }
     throw new ApiError(message, response.status, code);

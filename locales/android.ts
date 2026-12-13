@@ -50,8 +50,17 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       signIn: 'Sign in',
       notNow: 'Not now',
     },
-    guestUpload: { title: 'Added from this device' },
-    legal: { terms: 'Terms of use', privacy: 'Privacy policy' },
+    guestUpload: {
+      title: 'Added from this device',
+      failedTitle: 'Not in your account yet',
+      tryAgain: 'Try again',
+      notNow: 'Not now',
+    },
+    legal: {
+      terms: 'Terms of use',
+      privacy: 'Privacy policy',
+      openFailed: "Couldn't open page",
+    },
     aiConsent: {
       title: 'Allow AI processing?',
       notNow: 'Not now',
@@ -128,6 +137,7 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       paymentPending: 'Payment pending',
       notConfirmed: "Couldn't confirm Premium",
       manage: 'Manage subscription',
+      manageFailed: "Couldn't open subscriptions",
       status: {
         monthly: 'Premium monthly',
         yearly: 'Premium yearly',
@@ -185,8 +195,17 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       premiumTitle: 'Masuk untuk mendapatkan Premium',
       notNow: 'Nanti saja',
     },
-    guestUpload: { title: 'Ditambahkan dari perangkat ini' },
-    legal: { terms: 'Ketentuan penggunaan', privacy: 'Kebijakan privasi' },
+    guestUpload: {
+      title: 'Ditambahkan dari perangkat ini',
+      failedTitle: 'Belum masuk ke akun Anda',
+      tryAgain: 'Coba lagi',
+      notNow: 'Nanti saja',
+    },
+    legal: {
+      terms: 'Ketentuan penggunaan',
+      privacy: 'Kebijakan privasi',
+      openFailed: 'Gagal membuka halaman',
+    },
     aiConsent: {
       title: 'Izinkan pemrosesan AI?',
       notNow: 'Nanti saja',
@@ -256,6 +275,7 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       notConfirmed: 'Premium belum terkonfirmasi',
       upgrade: 'Tingkatkan ke Premium',
       manage: 'Kelola langganan',
+      manageFailed: 'Gagal membuka langganan',
       status: {
         monthly: 'Premium bulanan',
         yearly: 'Premium tahunan',

@@ -77,7 +77,14 @@ export function usePremiumScreen() {
     upgrade: () => router.push({ pathname: '/paywall', params: { source: 'settings' } }),
     canManage: premium.status.kind === 'store',
     manageFooter: t(k.premium.manageFooter, { store: storeName }),
-    manage: () => void openSubscriptionManagement(),
+    manage: () => {
+      openSubscriptionManagement().catch(() => {
+        showAlertDialog(
+          t(k.premium.manageFailed),
+          t(k.premium.manageFailedMessage, { store: storeName }),
+        );
+      });
+    },
     isAvailable: premium.isAvailable,
     restoreLabel: restore.isPending ? t(k.premium.restoring) : t(k.premium.restore),
     isRestoring: restore.isPending,

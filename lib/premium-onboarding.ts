@@ -37,6 +37,7 @@ export function parseShownIds(value: string): string[] {
     const parsed: unknown = JSON.parse(value);
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
   } catch {
+    // A corrupt stored value reads as "shown to nobody"; the paywall may show once more.
     return [];
   }
 }

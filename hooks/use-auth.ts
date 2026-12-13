@@ -212,6 +212,7 @@ async function saveAppleName(user: User, name: AppleName) {
       await supabase.from('users').update({ display_name: name.fullName }).eq('id', user.id);
     }
   } catch (error) {
+    // Silent for the person (the sign-in itself worked; the name can be set in Profile).
     console.warn('Could not save the name from Sign in with Apple', error);
   }
 }

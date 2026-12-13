@@ -18,6 +18,7 @@ import { WorkspaceProvider } from '@/contexts/workspace';
 import { useIsAccessibilityTextSize } from '@/hooks/use-accessibility-text-size';
 import { type AuthRoutes, useAuthRoutes } from '@/hooks/use-auth-routes';
 import { useGuestUpload, useGuestUploadNotice } from '@/hooks/use-guest-upload';
+import { useReviewPrompt } from '@/hooks/use-review-prompt';
 import { useOnboardingPaywall } from '@/hooks/use-onboarding-paywall';
 import { goBackOrHome, leaveToHome } from '@/lib/navigation';
 import { k } from '@/locales/keys';
@@ -76,6 +77,7 @@ function ShareIntentNavigator() {
  */
 function RootNavigator() {
   const upload = useGuestUpload();
+  useReviewPrompt();
   const routes = useAuthRoutes({ isUploading: upload.isUploading });
   useGuestUploadNotice(upload, routes.isReady && routes.isSettled);
   // A brand-new account's one-time paywall (#79), once its currency step has landed on the tabs.

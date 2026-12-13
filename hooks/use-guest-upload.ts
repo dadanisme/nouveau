@@ -10,6 +10,15 @@ import i18n from '@/lib/i18n';
 import { getLocalDb } from '@/lib/local-db';
 import { supabase } from '@/lib/supabase';
 import { k } from '@/locales/keys';
+import {
+  FAILED_OUTCOME,
+  getAttemptKey,
+  getNoticeContent,
+  getNoticeToShow,
+  getOutcomeForCount,
+  shouldRunUpload,
+  type GuestUploadOutcome,
+} from '@/utils/guest-upload-status';
 
 /** The query roots whose data the upload changes (the account's transactions and categories). */
 const UPLOADED_DATA_KEYS = [
@@ -50,13 +59,15 @@ function uploadOnce(userId: string, onWorkspace: (id: string) => Promise<void>):
 export interface GuestUpload {
   /**
    * A guest signed in and the first upload attempt for that sign-in hasn't finished: Login and
-   * Signup stay open until it has (`useAuthRoutes`).
+   * Signup stay open until it has (`useAuthRoutes`). A Try Again doesn't raise it again.
    */
   isUploading: boolean;
-  /** How many transactions the last upload added, until the notice for it is shown. */
-  uploadedCount: number | null;
+  /** How the last attempt ended (success with a count, or a failure), until its notice is shown. */
+  outcome: GuestUploadOutcome | null;
   /** The notice was shown. */
-  clearUploadedCount: () => void;
+  clearOutcome: () => void;
+  /** Try Again after a failure: runs the upload now, without a relaunch. */
+  retry: () => void;
 }
 
 /**
@@ -65,8 +76,10 @@ export interface GuestUpload {
  * sign-out and sign-in, and on the next launch while it's still pending). It first makes the
  * account's Personal workspace the active one (the stored id is the device workspace's). On
  * success the account's data refetches, then the guest session clears, so the app never sees the
- * account without its uploaded rows. A failure is logged and leaves everything pending; the app
- * runs on the account meanwhile, and the next launch tries again.
+ * account without its uploaded rows. A failure leaves everything on the device and pending (the
+ * app runs on the account meanwhile) and becomes a `failed` outcome, which `useGuestUploadNotice`
+ * tells the person about: Try Again calls `retry` (a new attempt now), Not Now leaves it for the
+ * next launch. A failed attempt never re-runs by itself, so there is one alert per failure.
  */
 export function useGuestUpload(): GuestUpload {
   const queryClient = useQueryClient();
@@ -76,13 +89,23 @@ export function useGuestUpload(): GuestUpload {
   const userId = session?.user.id ?? null;
   const pendingFor = userId && guestId ? userId : null;
 
-  // The user whose attempt for this sign-in has finished; a sign-out resets it.
+  // The user whose first attempt for this sign-in has finished; a sign-out resets it.
   const [finishedFor, setFinishedFor] = useState<string | null>(null);
-  const [uploadedCount, setUploadedCount] = useState<number | null>(null);
-  if (!userId && finishedFor !== null) setFinishedFor(null);
+  // How many times the person chose Try Again, and the last attempt (user + retry count) that ended.
+  const [retries, setRetries] = useState(0);
+  const [endedKey, setEndedKey] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<GuestUploadOutcome | null>(null);
+  if (!userId && (finishedFor !== null || retries !== 0 || endedKey !== null || outcome !== null)) {
+    setFinishedFor(null);
+    setRetries(0);
+    setEndedKey(null);
+    setOutcome(null);
+  }
+
+  const attemptKey = getAttemptKey(pendingFor, retries);
 
   useEffect(() => {
-    if (!pendingFor || finishedFor === pendingFor) return;
+    if (!pendingFor || !attemptKey || !shouldRunUpload(attemptKey, endedKey)) return;
     let cancelled = false;
 
     uploadOnce(pendingFor, switchWorkspace)
@@ -94,44 +117,65 @@ export function useGuestUpload(): GuestUpload {
         // new-account currency step can't mistake it for an untouched one.
         queryClient.setQueryData(GUEST_SESSION_KEY, null);
         if (cancelled) return;
-        if (count > 0) setUploadedCount(count);
+        // No guest data (0) is a success with nothing to say.
+        setOutcome(getOutcomeForCount(count));
         setFinishedFor(pendingFor);
+        setEndedKey(attemptKey);
       })
       .catch((error) => {
-        console.warn('Guest upload failed; it will retry on the next launch', error);
-        if (!cancelled) setFinishedFor(pendingFor);
+        // Nothing was erased: the device data and the guest id are still there.
+        console.warn('Guest upload failed; the device data is kept', error);
+        if (cancelled) return;
+        setOutcome(FAILED_OUTCOME);
+        setFinishedFor(pendingFor);
+        setEndedKey(attemptKey);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [pendingFor, finishedFor, queryClient, switchWorkspace]);
+  }, [pendingFor, attemptKey, endedKey, queryClient, switchWorkspace]);
 
-  const clearUploadedCount = useCallback(() => setUploadedCount(null), []);
+  const clearOutcome = useCallback(() => setOutcome(null), []);
+  const retry = useCallback(() => {
+    setOutcome(null);
+    setRetries((count) => count + 1);
+  }, []);
 
   return {
     isUploading: !!pendingFor && finishedFor !== pendingFor,
-    uploadedCount,
-    clearUploadedCount,
+    outcome,
+    clearOutcome,
+    retry,
   };
 }
 
 /**
- * Tells the person their device's transactions are now in the account, once `isSettled` (the
- * handover to the tabs is over), a moment after so it doesn't land mid-transition. Nothing for 0.
+ * Tells the person how the upload ended, once `isSettled` (the handover to the tabs is over), a
+ * moment after so it doesn't land mid-transition: their device's transactions are now in the
+ * account, or (a failure) they are not yet, nothing was lost, with Try Again and Not Now. Nothing
+ * when there was no guest data.
  */
 export function useGuestUploadNotice(upload: GuestUpload, isSettled: boolean) {
-  const { uploadedCount, clearUploadedCount } = upload;
+  const { outcome, clearOutcome, retry } = upload;
+  const notice = getNoticeToShow(outcome, isSettled);
 
   useEffect(() => {
-    if (uploadedCount === null || !isSettled) return;
+    if (!notice) return;
     const timeout = setTimeout(() => {
-      clearUploadedCount();
-      showAlertDialog(
-        i18n.t(k.guestUpload.title),
-        i18n.t(k.guestUpload.message, { count: uploadedCount }),
-      );
+      clearOutcome();
+      const content = getNoticeContent(notice);
+      const title = i18n.t(content.titleKey);
+      const message = i18n.t(content.messageKey, content.params);
+      if (content.actions.length === 0) {
+        showAlertDialog(title, message);
+        return;
+      }
+      showAlertDialog(title, message, [
+        { text: i18n.t(k.guestUpload.notNow), style: 'cancel' },
+        { text: i18n.t(k.guestUpload.tryAgain), onPress: retry },
+      ]);
     }, NOTICE_DELAY_MS);
     return () => clearTimeout(timeout);
-  }, [uploadedCount, isSettled, clearUploadedCount]);
+  }, [notice, clearOutcome, retry]);
 }

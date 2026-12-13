@@ -42,10 +42,15 @@ export async function downloadToTempFile(remoteUrl: string, filename: string): P
   return File.downloadFileAsync(remoteUrl, destinationFile);
 }
 
+/** Best effort: it runs in a `finally`, so a failed delete must not replace the real outcome. */
 export function cleanupTempDownloads(): void {
-  const dir = new Directory(Paths.cache, 'proof-downloads');
-  if (dir.exists) {
-    dir.delete();
+  try {
+    const dir = new Directory(Paths.cache, 'proof-downloads');
+    if (dir.exists) {
+      dir.delete();
+    }
+  } catch {
+    // The files sit in the OS cache, which the system clears; the next download replaces them.
   }
 }
 

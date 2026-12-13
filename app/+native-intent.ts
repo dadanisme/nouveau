@@ -7,6 +7,8 @@ export function redirectSystemPath({ path }: { path: string; initial: string }) 
     }
     return path;
   } catch {
+    // The share extension key can't be read (native module missing): open Home instead of failing
+    // the route, so a bad incoming URL never crashes the launch.
     return '/';
   }
 }

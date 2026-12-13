@@ -194,6 +194,7 @@ export function useAuthRoutes({ isUploading }: { isUploading: boolean }): AuthRo
     // A frame for the focused screen's first draw, then the system splash goes.
     requestAnimationFrame(() => {
       SplashScreen.hideAsync()
+        // Already hidden or never shown (fast refresh): nothing to tell the person, just launch.
         .catch(() => {})
         .finally(() => setIsLaunched(true));
     });
