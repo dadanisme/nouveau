@@ -15,6 +15,11 @@
  * `android/app/build/intermediates/merged_manifest*` for the release variant has none of them.
  * With no build on disk that part is skipped with a notice.
  *
+ * It also guards data-safety CHECK C16: Android Auto Backup is off (`android.allowBackup: false`),
+ * so `guest.db` and the Supabase session in SQLite localStorage never leave the device. The
+ * generated source manifest and the merged release manifest must say `android:allowBackup="false"`
+ * and carry no `android:fullBackupContent` / `android:dataExtractionRules`.
+ *
  * Run: bun scripts/check-android-permissions.ts (exits 1 on any failure).
  */
 import fs from 'node:fs';
@@ -72,6 +77,11 @@ check(
 check(
   'app.json registers ./plugins/with-android-write-storage-max-sdk',
   plugins.includes('./plugins/with-android-write-storage-max-sdk'),
+);
+check(
+  'app.json sets android.allowBackup to false (no Google Auto Backup)',
+  (expo.android as { allowBackup?: boolean }).allowBackup === false,
+  String((expo.android as { allowBackup?: boolean }).allowBackup),
 );
 const iosInfoPlist = expo.ios.infoPlist as Record<string, unknown>;
 check(
@@ -208,6 +218,26 @@ check(
   hook.includes("from '@/utils/gallery'") && !hook.includes('expo-media-library'),
 );
 
+const applicationTag = (manifest: string) => /<application\b[^>]*>/.exec(manifest)?.[0] ?? '';
+function checkBackupOff(label: string, manifest: string) {
+  const application = applicationTag(manifest);
+  check(`${label} has an <application> element`, application !== '');
+  check(
+    `${label} sets android:allowBackup="false"`,
+    /android:allowBackup="false"/.test(application),
+    (/android:allowBackup="[^"]*"/.exec(application)?.[0] ?? 'attribute missing') +
+      ' (guest.db and the session must not be backed up)',
+  );
+  check(
+    `${label} has no android:fullBackupContent`,
+    !/android:fullBackupContent=/.test(application),
+  );
+  check(
+    `${label} has no android:dataExtractionRules`,
+    !/android:dataExtractionRules=/.test(application),
+  );
+}
+
 // Generated android/ and builds (gitignored, so absent in CI)
 const androidDir = path.join(root, 'android');
 const sourceManifestPath = path.join(androidDir, 'app', 'src', 'main', 'AndroidManifest.xml');
@@ -223,6 +253,7 @@ if (fs.existsSync(sourceManifestPath)) {
     'generated source manifest caps WRITE_EXTERNAL_STORAGE at 28',
     /WRITE_EXTERNAL_STORAGE"[^>]*android:maxSdkVersion="28"/.test(source),
   );
+  checkBackupOff('generated source manifest', source);
 } else {
   console.log(
     'NOTICE android/ absent: generated source manifest checks skipped (run expo prebuild)',
@@ -265,6 +296,7 @@ for (const file of merged) {
     `merged release manifest caps WRITE_EXTERNAL_STORAGE at 28 (${label})`,
     /WRITE_EXTERNAL_STORAGE"\s+android:maxSdkVersion="28"/.test(manifest),
   );
+  checkBackupOff(`merged release manifest (${label})`, manifest);
 }
 
 console.log(`${passes} passed, ${failures} failed`);
