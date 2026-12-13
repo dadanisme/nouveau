@@ -15,3 +15,8 @@ export function interpolate(template: string, values: Record<string, string | nu
     name in values ? String(values[name]) : match,
   );
 }
+
+/** `fast-food` becomes `fastFood`, the way icon names are keyed in the locale files. */
+export function kebabToCamel(name: string): string {
+  return name.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
+}

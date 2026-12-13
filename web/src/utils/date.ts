@@ -1,7 +1,5 @@
+import { getLocaleTag } from '@/locales';
 import type { DateRange, YearMonth } from '@/types/transaction';
-
-/** English only for v1 (mobile switches this with the app language). */
-const DATE_LOCALE = 'en-US';
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -113,14 +111,21 @@ export function isDateInRange(value: string, range: DateRange): boolean {
 }
 
 export function formatMonthLabel({ year, month }: YearMonth): string {
-  return new Date(year, month).toLocaleDateString(DATE_LOCALE, { month: 'long', year: 'numeric' });
+  return new Date(year, month).toLocaleDateString(getLocaleTag(), {
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
-/** e.g. "Oct 1, 2026" */
+/** In the active language, e.g. "Oct 1, 2026" or "1 Okt 2026". */
 export function formatDate(value: string): string {
   const date = parseDateKey(value);
   if (!date) return value;
-  return date.toLocaleDateString(DATE_LOCALE, { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(getLocaleTag(), {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 export function formatRangeLabel(range: DateRange): string {
@@ -128,11 +133,11 @@ export function formatRangeLabel(range: DateRange): string {
   return `${formatDate(range.from)} – ${formatDate(range.to)}`;
 }
 
-/** e.g. "Oct 1, 2026, 2:05 PM" in the local timezone, for created/updated timestamps. */
+/** In the active language and the local timezone, for created/updated timestamps. */
 export function formatDateTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(DATE_LOCALE, {
+  return date.toLocaleString(getLocaleTag(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

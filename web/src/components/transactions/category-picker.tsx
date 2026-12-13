@@ -5,10 +5,10 @@ import { CategoryLabel } from '@/components/transactions/category-label';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCategoryCombobox } from '@/hooks/use-category-combobox';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, TransactionType } from '@/types/transaction';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 interface CategoryOptionsProps {
   options: Category[];

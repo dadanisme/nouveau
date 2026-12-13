@@ -12,11 +12,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category } from '@/types/transaction';
 import { interpolate } from '@/utils/string';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 interface BulkActionsBarProps {
   count: number;

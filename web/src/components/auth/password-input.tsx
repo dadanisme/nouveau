@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 interface PasswordInputProps extends Omit<React.ComponentProps<typeof Input>, 'type'> {
   visible: boolean;
@@ -15,7 +15,7 @@ export function PasswordInput({ visible, onToggleVisible, ...props }: PasswordIn
       <button
         type="button"
         onClick={onToggleVisible}
-        aria-label={visible ? en.login.hidePassword : en.login.showPassword}
+        aria-label={visible ? copy.login.hidePassword : copy.login.showPassword}
         className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

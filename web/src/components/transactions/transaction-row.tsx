@@ -12,7 +12,7 @@ import { CELL_CLASS } from '@/components/transactions/table-styles';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { TransactionsTableFeatures } from '@/lib/transactions-table';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type {
   Category,
   EditableField,
@@ -29,7 +29,7 @@ import { formatDate, toDateKey } from '@/utils/date';
 import { interpolate } from '@/utils/string';
 import { isForeignCurrency } from '@/utils/transaction';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 const EDITING_CLASS = 'bg-card shadow-[inset_0_0_0_2px_var(--ring)]';
 

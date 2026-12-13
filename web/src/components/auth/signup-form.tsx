@@ -3,19 +3,20 @@ import { Link } from '@tanstack/react-router';
 import { AuthLayout } from '@/components/auth/auth-layout';
 import { FormMessage } from '@/components/auth/form-message';
 import { PasswordInput } from '@/components/auth/password-input';
+import { ResendVerification } from '@/components/auth/resend-verification';
 import { LegalLink } from '@/components/legal/legal-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSignupForm } from '@/hooks/use-signup-form';
 import { LEGAL_URLS } from '@/lib/legal';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 export function SignupForm() {
   const form = useSignupForm();
 
   return (
-    <AuthLayout heading={en.signup.heading} subtitle={en.signup.subtitle}>
+    <AuthLayout heading={copy.signup.heading} subtitle={copy.signup.subtitle}>
       <form
         className="flex flex-col gap-3"
         noValidate
@@ -25,7 +26,7 @@ export function SignupForm() {
         }}
       >
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">{en.signup.email}</Label>
+          <Label htmlFor="email">{copy.signup.email}</Label>
           <Input
             id="email"
             type="email"
@@ -38,7 +39,7 @@ export function SignupForm() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">{en.signup.password}</Label>
+          <Label htmlFor="password">{copy.signup.password}</Label>
           <PasswordInput
             id="password"
             autoComplete="new-password"
@@ -51,39 +52,46 @@ export function SignupForm() {
         </div>
 
         {form.error && (
-          <FormMessage variant="error" title={en.signup.signUpFailed} message={form.error} />
+          <FormMessage variant="error" title={copy.signup.signUpFailed} message={form.error} />
         )}
         {form.needsEmailConfirmation && (
           <FormMessage
             variant="info"
-            title={en.signup.checkEmail}
-            message={en.signup.checkEmailMessage}
+            title={copy.signup.checkEmail}
+            message={copy.signup.checkEmailMessage}
+          />
+        )}
+        {form.needsEmailConfirmation && (
+          <ResendVerification
+            key={form.submittedEmail}
+            email={form.submittedEmail}
+            source="signup"
           />
         )}
 
         <Button type="submit" size="lg" disabled={form.isSubmitting}>
-          {form.isSubmitting ? en.common.pleaseWait : en.signup.signUp}
+          {form.isSubmitting ? copy.common.pleaseWait : copy.signup.signUp}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          {en.legal.signUpAgreementStart}{' '}
+          {copy.legal.signUpAgreementStart}{' '}
           <LegalLink href={LEGAL_URLS.terms} className="text-foreground underline">
-            {en.legal.terms}
+            {copy.legal.terms}
           </LegalLink>{' '}
-          {en.legal.signUpAgreementAnd}{' '}
+          {copy.legal.signUpAgreementAnd}{' '}
           <LegalLink href={LEGAL_URLS.privacy} className="text-foreground underline">
-            {en.legal.privacy}
+            {copy.legal.privacy}
           </LegalLink>
           .
         </p>
       </form>
 
       <p className="mt-6 text-center text-muted-foreground">
-        {en.signup.hasAccount}{' '}
+        {copy.signup.hasAccount}{' '}
         <Link
           to="/login"
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          {en.signup.signIn}
+          {copy.signup.signIn}
         </Link>
       </p>
     </AuthLayout>

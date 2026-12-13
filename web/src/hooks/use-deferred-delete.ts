@@ -9,14 +9,14 @@ import {
   useDeleteTransactions,
 } from '@/hooks/use-transaction-mutations';
 import { pendingDeletes } from '@/lib/pending-deletes';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { TransactionWithCategory } from '@/types/transaction';
 import { interpolate } from '@/utils/string';
 
 /** How long a delete can be undone before the DELETE is sent. */
 const UNDO_DURATION_MS = 6000;
 
-const t = en.transactions;
+const t = copy.transactions;
 
 /** Ids of rows that are deleted in the UI but whose DELETE has not finished yet. */
 export function usePendingDeleteIds(): ReadonlySet<string> {
@@ -61,7 +61,7 @@ export function useDeferredDelete() {
         await deleteTransactions(ids);
       } catch (error) {
         toast.error(t.deleteFailed, {
-          description: error instanceof Error ? error.message : en.common.unexpectedError,
+          description: error instanceof Error ? error.message : copy.common.unexpectedError,
         });
         throw error;
       }

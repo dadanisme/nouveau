@@ -5,6 +5,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { initAnalytics, trackPageview } from '@/lib/analytics';
 import { queryClient } from '@/lib/query-client';
 import { routeTree } from '@/routeTree.gen';
 
@@ -21,6 +22,12 @@ declare module '@tanstack/react-router' {
     router: typeof router;
   }
 }
+
+initAnalytics();
+// Search-param-only navigations (e.g. ?tx=<id>) are not pageviews; only pathname changes are.
+router.subscribe('onResolved', ({ toLocation, pathChanged, fromLocation }) => {
+  if (pathChanged || !fromLocation) trackPageview(toLocation.pathname);
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

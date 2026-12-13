@@ -3,10 +3,10 @@ import { useState } from 'react';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CATEGORY_COLORS } from '@/lib/category-colors';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { interpolate } from '@/utils/string';
 
-const t = en.categories;
+const t = copy.categories;
 
 interface ColorPickerProps {
   color: string;

@@ -4,7 +4,7 @@ Desktop web client for Nouveau. Agreed with the owner on 2026-10-01. This file i
 
 ## Product
 
-- **Audience**: all Nouveau users, built to a "owner first" standard. Desktop only (no mobile-responsive layout). English only.
+- **Audience**: all Nouveau users, built to a "owner first" standard. Desktop only (no mobile-responsive layout). Indonesian and English, default Indonesian (see Decisions, language).
 - **Core job**: a spreadsheet-like transactions table.
 
 ### v1 scope
@@ -34,7 +34,7 @@ Desktop web client for Nouveau. Agreed with the owner on 2026-10-01. This file i
 
 ### Out of v1
 
-Separate insights page, receipt scanning/upload, attaching proofs, workspace admin (members, invites, settings, create), subscriptions, Indonesian, CSV import/export, command palette.
+Separate insights page, receipt scanning/upload, attaching proofs, workspace admin (members, invites, settings, create), subscriptions, CSV import/export, command palette.
 
 ## Design
 
@@ -175,3 +175,8 @@ Record non-obvious choices made during the build here, with the reason.
 - **Category colours are user data and are not changed**, but in dark they are drawn through `--category-ink`, which raises the lightness of a colour to a floor (OKLCH L 0.62, same hue and chroma) so near-black colours stay visible on charcoal. Lighter colours are untouched. This applies to icon tiles and breakdown bars; picker swatches show the stored colour as it is, with a stronger outline in dark. It uses CSS relative colour syntax; a browser without it falls back to the inherited text colour. `categoryTint` was replaced by the `.category-chip` class (same 12.5% tint).
 - **shadcn's own `dark:` fills on the outline button and the input were removed**: they overrode token classes such as `bg-primary-soft` (active filter buttons) and `bg-card` in dark. Dialog scrims are darker in dark (`black/60`, alert dialog `black/50`). The Google logo keeps its brand colours, and the white tick on a colour swatch stays white in both themes.
 - **Browser verification** ran on the test account with the OS in dark mode: System resolved to dark, Light and Dark were switched on the Profile page, and Dark survived a reload. Not exercised: the OS changing while the page is open (the OS setting was not touched), the Undo toast (it needs a delete), the login and signup screens (the session was signed in), and whether a flash is visible on load (only the class being set by the inline script was confirmed).
+
+### Post-v1: language
+
+- **The web supports Indonesian and English, default Indonesian.** Chosen on the Profile page (Indonesia / English), stored in localStorage under `language_preference`; nothing stored or an invalid value means Indonesian, never the browser language. It belongs to the browser, not the account. Logic: `utils/language.ts`, `lib/language-storage.ts`, `hooks/use-language.ts`, `locales/index.ts`. `document.documentElement.lang` follows the choice.
+- **Copy** lives in `src/locales/en.ts` (source of truth) and `id.ts` (typed against it, same tone as the iOS app). Dates and the calendar follow the language. Category names are user data and are not translated; CSV headers stay English.

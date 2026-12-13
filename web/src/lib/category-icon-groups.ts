@@ -2,14 +2,17 @@
 // app's `constants/category-icons.ts`. Keep the two in step. The SVGs for these names are in
 // `category-icons.ts`.
 
+import type { copy } from '@/locales';
+
 export interface IconGroup {
-  label: string;
+  /** Names the group in `copy.categories.iconGroups`. */
+  key: keyof typeof copy.categories.iconGroups;
   icons: readonly string[];
 }
 
 export const CATEGORY_ICON_GROUPS: IconGroup[] = [
   {
-    label: 'Food & Drink',
+    key: 'foodDrink',
     icons: [
       'restaurant',
       'fast-food',
@@ -23,7 +26,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Shopping',
+    key: 'shopping',
     icons: [
       'cart',
       'bag',
@@ -38,7 +41,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Transport',
+    key: 'transport',
     icons: [
       'car',
       'car-sport',
@@ -53,7 +56,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Home',
+    key: 'home',
     icons: [
       'home',
       'bed',
@@ -69,7 +72,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Health & Fitness',
+    key: 'health',
     icons: [
       'heart',
       'medkit',
@@ -85,7 +88,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Entertainment',
+    key: 'entertainment',
     icons: [
       'game-controller',
       'musical-notes',
@@ -104,7 +107,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Education & Work',
+    key: 'educationWork',
     icons: [
       'school',
       'book',
@@ -121,7 +124,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Finance',
+    key: 'finance',
     icons: [
       'wallet',
       'cash',
@@ -137,7 +140,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'People & Social',
+    key: 'people',
     icons: [
       'people',
       'person',
@@ -154,7 +157,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Nature & Travel',
+    key: 'natureTravel',
     icons: [
       'leaf',
       'flower',
@@ -172,7 +175,7 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
     ],
   },
   {
-    label: 'Misc',
+    key: 'misc',
     icons: [
       'star',
       'sparkles',

@@ -13,11 +13,11 @@ import type { DraftRow as DraftRowState } from '@/hooks/use-draft-row';
 import type { EditingCell, TransactionsTable as TableModel } from '@/hooks/use-transactions-table';
 import type { TransactionColumnId } from '@/lib/transactions-table';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category } from '@/types/transaction';
 import { interpolate } from '@/utils/string';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 const COLUMN_WIDTHS: Record<TransactionColumnId, string | undefined> = {
   select: '36px',

@@ -3,6 +3,10 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_KEY: string;
+  /** PostHog project key; analytics stay off when unset. */
+  readonly VITE_POSTHOG_KEY?: string;
+  /** PostHog ingestion host; defaults to https://us.i.posthog.com. */
+  readonly VITE_POSTHOG_HOST?: string;
 }
 
 interface ImportMeta {

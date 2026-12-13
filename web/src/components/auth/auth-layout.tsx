@@ -1,7 +1,7 @@
 import { BrandMark } from '@/components/brand-mark';
 import { LegalLink } from '@/components/legal/legal-link';
 import { LEGAL_URLS } from '@/lib/legal';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 interface AuthLayoutProps {
   heading: string;
@@ -18,14 +18,14 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
         <p className="mt-1.5 text-muted-foreground">{subtitle}</p>
         <div className="mt-6">{children}</div>
         <footer
-          aria-label={en.legal.footerLabel}
+          aria-label={copy.legal.footerLabel}
           className="mt-10 text-center text-xs text-muted-foreground"
         >
-          <LegalLink href={LEGAL_URLS.terms}>{en.legal.termsShort}</LegalLink>
+          <LegalLink href={LEGAL_URLS.terms}>{copy.legal.termsShort}</LegalLink>
           <span aria-hidden="true" className="mx-2">
             ·
           </span>
-          <LegalLink href={LEGAL_URLS.privacy}>{en.legal.privacyShort}</LegalLink>
+          <LegalLink href={LEGAL_URLS.privacy}>{copy.legal.privacyShort}</LegalLink>
         </footer>
       </div>
     </div>

@@ -11,11 +11,11 @@ import {
   useUpdateCategory,
 } from '@/hooks/use-category-mutations';
 import { CATEGORY_COLORS } from '@/lib/category-colors';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, TransactionType } from '@/types/transaction';
 import { groupCategoriesByType, normalizeCategoryName, toIconValue } from '@/utils/category';
 
-const t = en.categories;
+const t = copy.categories;
 
 const NO_CATEGORIES: Category[] = [];
 
@@ -30,7 +30,7 @@ export interface CategoryDraft {
 function showError(title: string) {
   return (error: unknown) => {
     toast.error(title, {
-      description: error instanceof Error ? error.message : en.common.unexpectedError,
+      description: error instanceof Error ? error.message : copy.common.unexpectedError,
     });
   };
 }

@@ -1,9 +1,15 @@
 import * as React from 'react';
 import { cn } from 'cn';
 import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from 'react-day-picker';
+import { enUS } from 'react-day-picker/locale/en-US';
+import { id } from 'react-day-picker/locale/id';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { getLanguage, type Language } from '@/locales';
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
+
+/** Month and day names, the first weekday and the screen reader labels follow the app language. */
+const CALENDAR_LOCALES: Record<Language, Locale> = { id, en: enUS };
 
 function Calendar({
   className,
@@ -11,7 +17,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = 'label',
   buttonVariant = 'ghost',
-  locale,
+  locale = CALENDAR_LOCALES[getLanguage()],
   formatters,
   components,
   ...props
