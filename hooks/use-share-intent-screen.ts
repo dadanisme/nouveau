@@ -9,7 +9,7 @@ import i18n from '@/lib/i18n';
 import { leaveToHome } from '@/lib/navigation';
 import { k } from '@/locales/keys';
 import { useGuestSession } from '@/hooks/use-auth';
-import { useScanReceipt } from '@/hooks/use-scan-receipt';
+import { ALLOWED_MIME_TYPES, useScanReceipt } from '@/hooks/use-scan-receipt';
 import { useRequireAiConsent } from '@/hooks/use-require-ai-consent';
 import { useRequirePremium } from '@/hooks/use-require-premium';
 import { isAiConsentRequiredError } from '@/utils/ai-consent';
@@ -84,7 +84,10 @@ export function useShareIntentScreen() {
     return { imageFiles: images, pdfFiles: pdfs, otherFiles: others };
   }, [shareIntent.files]);
 
-  const canScan = imageFiles.length > 0 || pdfFiles.length > 0;
+  // Only formats the API accepts: a lone GIF would otherwise send a scan with no files.
+  const canScan = [...imageFiles, ...pdfFiles].some((file) =>
+    ALLOWED_MIME_TYPES.includes(file.mimeType),
+  );
   const isScanning = scanReceipt.isPending || isRechecking;
 
   /**

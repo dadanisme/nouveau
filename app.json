@@ -33,7 +33,9 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.muhammadramdan.nouveau"
+      "package": "com.muhammadramdan.nouveau",
+      "versionCode": 1,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "plugins": [
       "expo-router",
@@ -77,6 +79,7 @@
           },
           "iosShareExtensionName": "Nouveau Share Extension",
           "androidIntentFilters": ["text/*", "image/*", "application/pdf"],
+          "androidMultiIntentFilters": ["image/*", "application/pdf"],
           "androidMainActivityAttributes": {
             "android:launchMode": "singleTask"
           },
@@ -91,7 +94,8 @@
         {
           "photosPermission": "Allow Nouveau to save receipt photos to your library.",
           "savePhotosPermission": "Allow Nouveau to save receipt photos to your library.",
-          "isAccessMediaLocationEnabled": true
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
         }
       ],
       [
@@ -118,6 +122,7 @@
           "color": "#E24A00"
         }
       ],
+      "./plugins/with-android-release-signing",
       [
         "./plugins/with-ios-deployment-target",
         {

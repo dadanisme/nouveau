@@ -68,6 +68,7 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       failed: "Couldn't delete account",
       incorrectPassword: 'Incorrect password',
       wrongAccount: 'Wrong account',
+      help: 'How to delete your account',
       deleted: 'Account deleted',
     },
     login: {
@@ -196,6 +197,7 @@ export const androidOverrides: { en: Overrides<Translations>; id: Overrides<Tran
       title: 'Hapus akun',
       deleting: 'Menghapus akun…',
       deletedSection: 'Dihapus permanen',
+      help: 'Cara menghapus akun',
       sharedSection: 'Workspace bersama',
       passwordSection: 'Kata sandi',
       tryAgain: 'Coba lagi',

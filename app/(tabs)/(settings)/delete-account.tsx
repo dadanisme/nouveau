@@ -110,6 +110,9 @@ export default function DeleteAccountScreen() {
           </FormSection>
 
           <FormSection footer={screen.confirmFooter}>
+            {screen.isUnsupported ? (
+              <FormButtonRow title={t(k.deleteAccount.help)} onPress={screen.openDeleteHelp} />
+            ) : null}
             <FormButtonRow
               title={screen.isDeleting ? t(k.deleteAccount.deleting) : t(k.deleteAccount.title)}
               role="destructive"

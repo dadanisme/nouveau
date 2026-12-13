@@ -13,6 +13,10 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+*.keystore
+keystore.properties
+credentials.json
+*service-account*.json
 *.p8
 *.p12
 *.key
@@ -47,6 +51,9 @@ app-example
 
 # Supabase CLI local artifacts
 supabase/
+
+# Playwright MCP session artifacts
+.playwright-mcp/
 
 # Agent worktrees (Claude Code isolation)
 .claude/worktrees/

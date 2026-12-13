@@ -3,9 +3,14 @@ import type { User } from '@supabase/supabase-js';
 import i18n from '@/lib/i18n';
 import { k } from '@/locales/keys';
 import { getErrorCode, getErrorMessage } from '@/utils/error';
+import type { DeviceReauth, ReauthProvider } from '@/utils/reauth-provider';
 
-/** How the person confirms it's them before the account is deleted. */
-export type ReauthProvider = 'apple' | 'google' | 'email';
+export {
+  isAppleRevokeSkipped,
+  resolveReauthProvider,
+  type DeviceReauth,
+  type ReauthProvider,
+} from '@/utils/reauth-provider';
 
 /** `GET /api/account/deletion-preview` (moneymail): what deleting the account does. */
 export type DeletionPreview = {
@@ -26,19 +31,12 @@ export type DeletionPreview = {
   reauthProvider: ReauthProvider;
 };
 
-/**
- * The re-authentication this device can do. Sign in with Apple is iOS-only here, so on Android an
- * Apple-linked account confirms with the session's own method instead: a password session
- * (`amr` `password`) with the password, any other with Google. Apple's tokens then aren't revoked.
- */
-export function resolveReauthProvider(
-  serverProvider: ReauthProvider,
-  os: string,
-  sessionMethods: readonly string[],
-): ReauthProvider {
-  if (serverProvider !== 'apple' || os === 'ios') return serverProvider;
-  return sessionMethods.includes('password') ? 'email' : 'google';
-}
+/** The preview as the screen uses it: the re-authentication already resolved for this device. */
+export type ResolvedDeletionPreview = Omit<DeletionPreview, 'reauthProvider'> & {
+  reauthProvider: DeviceReauth;
+  /** Apple's tokens for this app stay valid after the deletion (an Apple-linked account on Android). */
+  appleNotRevoked: boolean;
+};
 
 /** The preview body, bare or in moneymail's `{ success, data }` envelope. */
 export function unwrapPreview(
@@ -96,7 +94,9 @@ export type WorkspaceChangeRow = { id: string; title: string; subtitle: string }
  * workspace with both a transfer and a handover is one row (the new owner keeps everything). A
  * handover with nothing of the user's in it changes nothing for the workspace, so it has no row.
  */
-export function getWorkspaceChangeRows(preview: DeletionPreview): WorkspaceChangeRow[] {
+export function getWorkspaceChangeRows(
+  preview: Pick<DeletionPreview, 'transfers' | 'handovers'>,
+): WorkspaceChangeRow[] {
   const rows = new Map<string, { title: string; owner: string }>();
   preview.transfers.forEach((transfer) => {
     rows.set(transfer.workspaceId, {
