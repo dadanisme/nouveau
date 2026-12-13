@@ -8,11 +8,11 @@ import { CELL_CLASS } from '@/components/transactions/table-styles';
 import { TypeLabel } from '@/components/transactions/transaction-row';
 import type { DraftRow as DraftRowState } from '@/hooks/use-draft-row';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, DraftField, DraftTransaction } from '@/types/transaction';
 import { interpolate } from '@/utils/string';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 const INVALID_CLASS = 'shadow-[inset_0_0_0_2px_var(--destructive)]';
 const FOCUS_CLASS = 'focus-within:shadow-[inset_0_0_0_2px_var(--ring)]';

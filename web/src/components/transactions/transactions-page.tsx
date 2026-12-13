@@ -6,16 +6,17 @@ import { TransactionsTable } from '@/components/transactions/transactions-table'
 import { TransactionsToolbar } from '@/components/transactions/transactions-toolbar';
 import { useWorkspace } from '@/contexts/workspace-context';
 import { useDraftRow } from '@/hooks/use-draft-row';
+import { useExportCsv } from '@/hooks/use-export-csv';
 import { useHotkey } from '@/hooks/use-hotkey';
 import { useSummaryStrip } from '@/hooks/use-summary-strip';
 import { useTransactionActions } from '@/hooks/use-transaction-actions';
 import { useTransactionPanel } from '@/hooks/use-transaction-panel';
 import { useTransactionsPage } from '@/hooks/use-transactions-page';
 import { useTransactionsTable } from '@/hooks/use-transactions-table';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { interpolate } from '@/utils/string';
 
-const t = en.transactions;
+const t = copy.transactions;
 
 function countLabel(shown: number, total: number): string {
   if (shown !== total) return interpolate(t.countFiltered, { count: shown, total });
@@ -35,7 +36,7 @@ export function TransactionsPage() {
     <Page title={t.title} fill>
       <div className="page-container py-16 text-center">
         <p className="font-medium">{t.noWorkspace}</p>
-        <p className="text-muted-foreground">{en.workspace.noneMessage}</p>
+        <p className="text-muted-foreground">{copy.workspace.noneMessage}</p>
       </div>
     </Page>
   );
@@ -46,6 +47,12 @@ function TransactionsView() {
   const actions = useTransactionActions(page.categories, page.range);
   const { table, selectedTransactions, clearSelection, editingCell, startEditing, stopEditing } =
     useTransactionsTable(page.transactions);
+  // The rows as the table shows them: after search, filters and the active sort.
+  const exporter = useExportCsv({
+    transactions: table.getRowModel().rows.map((row) => row.original),
+    homeCurrency: page.homeCurrency,
+    range: page.range,
+  });
   const draftRow = useDraftRow({ categories: page.categories, onSubmit: actions.createFromDraft });
 
   const summary = useSummaryStrip({
@@ -105,6 +112,8 @@ function TransactionsView() {
         onCategoryFilterChange={page.setCategoryFilter}
         canCreate={actions.canCreate}
         onNew={draftRow.openAtTop}
+        canExport={exporter.canExport}
+        onExport={exporter.exportCsv}
       />
 
       {!page.error && (

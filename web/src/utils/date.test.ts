@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { setLanguage } from '@/locales';
 import {
   addDays,
   currentYearMonth,
   formatDate,
+  formatDateTime,
   formatMonthLabel,
   formatRangeLabel,
   isDateInRange,
@@ -152,7 +154,10 @@ describe('parseDateInput', () => {
 });
 
 describe('labels', () => {
-  it('formats months, dates and ranges', () => {
+  afterEach(() => setLanguage('id', { persist: false }));
+
+  it('formats months, dates and ranges in English', () => {
+    setLanguage('en', { persist: false });
     expect(formatMonthLabel({ year: 2026, month: 9 })).toBe('October 2026');
     expect(formatDate('2026-10-01')).toBe('Oct 1, 2026');
     expect(formatDate('2026-10-01T08:00:00')).toBe('Oct 1, 2026');
@@ -160,6 +165,32 @@ describe('labels', () => {
       'Sep 1, 2026 – Oct 15, 2026',
     );
     expect(formatRangeLabel({ from: '2026-09-01', to: '2026-09-01' })).toBe('Sep 1, 2026');
+    expect(formatDateTime('2026-10-01T14:05:00')).toMatch(/^Oct 1, 2026.*2:05\sPM$/);
+  });
+
+  it('formats months, dates and ranges in Indonesian, the default', () => {
+    expect(formatMonthLabel({ year: 2026, month: 9 })).toBe('Oktober 2026');
+    expect(formatMonthLabel({ year: 2026, month: 7 })).toBe('Agustus 2026');
+    expect(formatDate('2026-10-01')).toBe('1 Okt 2026');
+    expect(formatDate('2026-10-01T08:00:00')).toBe('1 Okt 2026');
+    expect(formatRangeLabel({ from: '2026-09-01', to: '2026-10-15' })).toBe(
+      '1 Sep 2026 – 15 Okt 2026',
+    );
+    expect(formatRangeLabel({ from: '2026-09-01', to: '2026-09-01' })).toBe('1 Sep 2026');
+    expect(formatDateTime('2026-10-01T14:05:00')).toMatch(/^1 Okt 2026.*14\.05$/);
+  });
+
+  it('follows the language as it changes', () => {
+    expect(formatMonthLabel({ year: 2026, month: 9 })).toBe('Oktober 2026');
+    setLanguage('en', { persist: false });
+    expect(formatMonthLabel({ year: 2026, month: 9 })).toBe('October 2026');
+    setLanguage('id', { persist: false });
+    expect(formatMonthLabel({ year: 2026, month: 9 })).toBe('Oktober 2026');
+  });
+
+  it('leaves invalid values as they are', () => {
+    expect(formatDate('nope')).toBe('nope');
+    expect(formatDateTime('nope')).toBe('nope');
   });
 });
 

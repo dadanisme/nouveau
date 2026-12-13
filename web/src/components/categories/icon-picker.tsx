@@ -5,11 +5,17 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CATEGORY_ICON_GROUPS } from '@/lib/category-icon-groups';
 import { getCategoryIconSvg } from '@/lib/category-icons';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { toIconValue } from '@/utils/category';
-import { interpolate } from '@/utils/string';
+import { interpolate, kebabToCamel } from '@/utils/string';
 
-const t = en.categories;
+const t = copy.categories;
+
+/** The icon's screen reader name in the active language; the Ionicons name when there is none. */
+function iconLabel(name: string): string {
+  const names: Record<string, string> = t.icons;
+  return names[kebabToCamel(name)] ?? name;
+}
 
 interface IconPickerProps {
   /** Stored value ("Ionicons/fast-food") or null. */
@@ -45,9 +51,9 @@ export function IconPicker({ icon, color, categoryName, onSelect }: IconPickerPr
         <p className="border-b px-3 py-2 font-medium">{t.chooseIcon}</p>
         <div className="max-h-[min(20rem,calc(var(--radix-popover-content-available-height)-3rem))] overflow-y-auto p-2">
           {CATEGORY_ICON_GROUPS.map((group) => (
-            <div key={group.label} role="group" aria-label={group.label}>
+            <div key={group.key} role="group" aria-label={t.iconGroups[group.key]}>
               <p className="px-1 pt-2 pb-1 text-xs font-medium text-muted-foreground">
-                {group.label}
+                {t.iconGroups[group.key]}
               </p>
               <div className="grid grid-cols-9 gap-0.5">
                 {group.icons.map((name) => {
@@ -57,9 +63,9 @@ export function IconPicker({ icon, color, categoryName, onSelect }: IconPickerPr
                     <button
                       key={name}
                       type="button"
-                      aria-label={name}
+                      aria-label={iconLabel(name)}
                       aria-pressed={isSelected}
-                      title={name}
+                      title={iconLabel(name)}
                       onClick={() => {
                         onSelect(name);
                         setIsOpen(false);

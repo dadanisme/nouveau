@@ -13,11 +13,11 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProofDownload } from '@/hooks/use-proof-download';
 import { type Proof, useProofs } from '@/hooks/use-proofs';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { proofKind } from '@/utils/proof';
 import { interpolate } from '@/utils/string';
 
-const t = en.panel.proofs;
+const t = copy.panel.proofs;
 
 interface ProofTileProps {
   proof: Proof;

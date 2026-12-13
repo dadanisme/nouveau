@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, EditableField, TransactionWithCategory } from '@/types/transaction';
 import {
   currencyDecimals,
@@ -34,7 +34,7 @@ import { formatDate, formatDateTime, toDateKey } from '@/utils/date';
 import { currencyOptions, impliedRate } from '@/utils/exchange-rate';
 import { isForeignCurrency } from '@/utils/transaction';
 
-const t = en.panel;
+const t = copy.panel;
 
 const EDITING_CLASS = 'bg-card shadow-[inset_0_0_0_2px_var(--ring)]';
 
@@ -108,7 +108,7 @@ function PanelBody({
       <div className={cn('rounded-md hover:bg-muted', editing === 'description' && EDITING_CLASS)}>
         {editing === 'description' ? (
           <TextCellEditor
-            label={en.transactions.columns.description}
+            label={copy.transactions.columns.description}
             initialValue={transaction.description ?? ''}
             onCommit={(text) => {
               onEditDescription(transaction, text);
@@ -174,7 +174,7 @@ function PanelBody({
         <Field label={t.fields.amount} isEditing={editing === 'amount'}>
           {editing === 'amount' ? (
             <AmountCellEditor
-              label={en.transactions.columns.amount}
+              label={copy.transactions.columns.amount}
               currency={transaction.currency}
               homeCurrency={transaction.home_currency}
               initialValue={toAmountInput(

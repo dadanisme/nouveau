@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 /** The Nouveau mark (same paths as `assets/images/logo.svg`): white arches and a dot on the brand orange. */
 function NouveauMark({ className }: { className?: string }) {
@@ -19,7 +19,7 @@ export function BrandMark({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2 text-sm font-semibold', className)}>
       <NouveauMark className="size-6" />
-      {en.common.appName}
+      {copy.common.appName}
     </div>
   );
 }

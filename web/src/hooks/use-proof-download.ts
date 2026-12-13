@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import type { Proof } from '@/hooks/use-proofs';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { saveBlob } from '@/utils/dom';
 
 /**
@@ -19,11 +19,11 @@ export function useProofDownload() {
         saveBlob(await response.blob(), proof.filename);
       } catch {
         if (!window.open(proof.url, '_blank', 'noopener')) {
-          throw new Error(en.panel.proofs.downloadFailed);
+          throw new Error(copy.panel.proofs.downloadFailed);
         }
       }
     },
-    onError: () => toast.error(en.panel.proofs.downloadFailed),
+    onError: () => toast.error(copy.panel.proofs.downloadFailed),
   });
 
   return {

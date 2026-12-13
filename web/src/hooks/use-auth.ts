@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery } from '@tanstack/react-query';
 
 import { pendingDeletes } from '@/lib/pending-deletes';
 import { supabase } from '@/lib/supabase';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 export const SESSION_QUERY_KEY = ['auth-session'] as const;
 
@@ -62,7 +62,7 @@ export function useSignUpWithEmail() {
       // With email confirmation on, Supabase answers a duplicate sign-up with an obfuscated
       // user that has no identities instead of an error.
       if (data.user && data.user.identities?.length === 0) {
-        throw new Error(en.signup.alreadyRegistered);
+        throw new Error(copy.signup.alreadyRegistered);
       }
       return { needsEmailConfirmation: !data.session };
     },

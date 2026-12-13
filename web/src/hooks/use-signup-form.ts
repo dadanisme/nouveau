@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useSignUpWithEmail } from '@/hooks/use-auth';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 export function useSignupForm() {
   const signUpWithEmail = useSignUpWithEmail();
@@ -11,21 +11,28 @@ export function useSignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
+  // The address the confirmation went to; the resend button keeps targeting it if the field changes.
+  const [submittedEmail, setSubmittedEmail] = useState('');
 
   const submit = () => {
     if (!email.trim() || !password.trim()) {
-      setError(en.signup.missingFieldsMessage);
+      setError(copy.signup.missingFieldsMessage);
       return;
     }
     setError(null);
     setNeedsEmailConfirmation(false);
+    const submitted = email.trim();
     signUpWithEmail.mutate(
-      { email: email.trim(), password },
+      { email: submitted, password },
       {
         // If the project does not require confirmation, a session comes back straight away
         // and the route guard redirects to `/` instead.
-        onSuccess: (result) => setNeedsEmailConfirmation(result.needsEmailConfirmation),
-        onError: (err) => setError(err instanceof Error ? err.message : en.common.unexpectedError),
+        onSuccess: (result) => {
+          setSubmittedEmail(submitted);
+          setNeedsEmailConfirmation(result.needsEmailConfirmation);
+        },
+        onError: (err) =>
+          setError(err instanceof Error ? err.message : copy.common.unexpectedError),
       },
     );
   };
@@ -39,6 +46,7 @@ export function useSignupForm() {
     toggleShowPassword: () => setShowPassword((value) => !value),
     error,
     needsEmailConfirmation,
+    submittedEmail,
     isSubmitting: signUpWithEmail.isPending,
     submit,
   };

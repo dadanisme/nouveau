@@ -4,17 +4,18 @@ import { AuthLayout } from '@/components/auth/auth-layout';
 import { FormMessage } from '@/components/auth/form-message';
 import { GoogleIcon } from '@/components/auth/google-icon';
 import { PasswordInput } from '@/components/auth/password-input';
+import { ResendVerification } from '@/components/auth/resend-verification';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLoginForm } from '@/hooks/use-login-form';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 export function LoginForm() {
   const form = useLoginForm();
 
   return (
-    <AuthLayout heading={en.login.heading} subtitle={en.login.subtitle}>
+    <AuthLayout heading={copy.login.heading} subtitle={copy.login.subtitle}>
       <form
         className="flex flex-col gap-3"
         noValidate
@@ -24,7 +25,7 @@ export function LoginForm() {
         }}
       >
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">{en.login.email}</Label>
+          <Label htmlFor="email">{copy.login.email}</Label>
           <Input
             id="email"
             type="email"
@@ -37,7 +38,15 @@ export function LoginForm() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">{en.login.password}</Label>
+          <div className="flex items-baseline justify-between">
+            <Label htmlFor="password">{copy.login.password}</Label>
+            <Link
+              to="/forgot-password"
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {copy.login.forgotPassword}
+            </Link>
+          </div>
           <PasswordInput
             id="password"
             autoComplete="current-password"
@@ -50,17 +59,24 @@ export function LoginForm() {
         </div>
 
         {form.error && (
-          <FormMessage variant="error" title={en.login.signInFailed} message={form.error} />
+          <FormMessage variant="error" title={copy.login.signInFailed} message={form.error} />
+        )}
+        {form.unconfirmedEmail && (
+          <ResendVerification
+            key={form.unconfirmedEmail}
+            email={form.unconfirmedEmail}
+            source="login"
+          />
         )}
 
         <Button type="submit" size="lg" disabled={form.isSubmitting}>
-          {form.isSubmitting ? en.common.pleaseWait : en.login.signIn}
+          {form.isSubmitting ? copy.common.pleaseWait : copy.login.signIn}
         </Button>
       </form>
 
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
-        {en.login.orContinueWith}
+        {copy.login.orContinueWith}
         <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -73,16 +89,16 @@ export function LoginForm() {
         disabled={form.isSubmitting}
       >
         <GoogleIcon className="size-4" />
-        {en.login.signInWithGoogle}
+        {copy.login.signInWithGoogle}
       </Button>
 
       <p className="mt-6 text-center text-muted-foreground">
-        {en.login.noAccount}{' '}
+        {copy.login.noAccount}{' '}
         <Link
           to="/signup"
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          {en.login.signUp}
+          {copy.login.signUp}
         </Link>
       </p>
     </AuthLayout>

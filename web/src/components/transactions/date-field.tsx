@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { parseDateInput, parseDateKey, toLocalDateString } from '@/utils/date';
 
 interface DateFieldProps {
@@ -42,12 +42,12 @@ export function DateField({
       <PopoverAnchor asChild>
         <input
           ref={inputRef}
-          aria-label={en.transactions.columns.date}
+          aria-label={copy.transactions.columns.date}
           aria-invalid={invalid || undefined}
           autoFocus={autoFocus}
           autoComplete="off"
           value={text}
-          placeholder={en.transactions.datePlaceholder}
+          placeholder={copy.transactions.datePlaceholder}
           className="h-8 w-full bg-transparent px-2 tabular-nums outline-none placeholder:text-muted-foreground"
           onChange={(event) => onTextChange(event.target.value)}
           onFocus={(event) => {

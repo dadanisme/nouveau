@@ -1,7 +1,10 @@
 import { useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 
-import { transactionsTableColumns, transactionsTableFeatures } from '@/lib/transactions-table';
+import {
+  createTransactionsTableColumns,
+  transactionsTableFeatures,
+} from '@/lib/transactions-table';
 import type { EditableField, TransactionWithCategory } from '@/types/transaction';
 
 export interface EditingCell {
@@ -17,10 +20,12 @@ export type TransactionsTable = ReturnType<typeof useTransactionsTable>['table']
  */
 export function useTransactionsTable(data: TransactionWithCategory[]) {
   const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
+  // Headers are in the active language; the page remounts when it changes, so this is rebuilt.
+  const [columns] = useState(createTransactionsTableColumns);
 
   const table = useTable({
     features: transactionsTableFeatures,
-    columns: transactionsTableColumns,
+    columns,
     data,
     getRowId: (row) => row.id,
     initialState: { sorting: [{ id: 'date', desc: true }] },

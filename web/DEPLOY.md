@@ -34,6 +34,8 @@ changing them.
 
 - [ ] `VITE_SUPABASE_URL`
 - [ ] `VITE_SUPABASE_KEY` (the publishable/anon key, never the service-role key)
+- [ ] `VITE_POSTHOG_KEY` (optional: turns on cookieless analytics; without it nothing is
+      loaded or sent. Also enable cookieless tracking in the PostHog project settings.)
 
 ## 2. Domain and DNS
 
@@ -55,9 +57,14 @@ Supabase dashboard → Authentication → URL Configuration → **Redirect URLs*
 
 - [ ] `https://app.nouveau.my.id`
 - [ ] `http://localhost:5173`
+- [ ] `https://app.nouveau.my.id/reset-password` (password reset link)
+- [ ] `http://localhost:5173/reset-password`
+
+(`https://app.nouveau.my.id/**` and `http://localhost:5173/**` cover all four in two entries.)
 
 The app passes `window.location.origin` as `redirectTo` (Google sign-in) and `emailRedirectTo`
-(sign-up confirmation). Supabase only honours a redirect target that is in this list; anything
+(sign-up confirmation and resent verification), and `${origin}/reset-password` as `redirectTo`
+for the password reset email. Supabase only honours a redirect target that is in this list; anything
 else silently falls back to the Site URL. Leave the **Site URL** as it is: mobile sign-up emails
 rely on it.
 

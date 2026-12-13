@@ -7,7 +7,8 @@ import { useSession } from '@/hooks/use-auth';
 import { useDeferredDelete } from '@/hooks/use-deferred-delete';
 import { exchangeRateQueryOptions } from '@/hooks/use-exchange-rate';
 import { useInsertTransactions, useUpdateTransactions } from '@/hooks/use-transaction-mutations';
-import { en } from '@/locales/en';
+import { track } from '@/lib/analytics';
+import { copy } from '@/locales';
 import type {
   Category,
   CellEdit,
@@ -31,12 +32,12 @@ import {
 /** Bulk deletes above this many rows ask for confirmation first. */
 const CONFIRM_DELETE_ABOVE = 20;
 
-const t = en.transactions;
+const t = copy.transactions;
 
 function showError(title: string) {
   return (error: unknown) => {
     toast.error(title, {
-      description: error instanceof Error ? error.message : en.common.unexpectedError,
+      description: error instanceof Error ? error.message : copy.common.unexpectedError,
     });
   };
 }
@@ -144,6 +145,8 @@ export function useTransactionActions(categories: Category[], visibleRange: Date
     const { transaction } = result;
     insertTransactions.mutate([transaction], {
       onSuccess: () => {
+        // The inline draft row is the only way to create one: no amount, text or category is sent.
+        track('transaction_created', { source: 'quick_add' });
         if (!isDateInRange(transaction.date, visibleRange)) {
           toast(interpolate(t.savedOutsidePeriod, { date: formatDate(transaction.date) }));
         }

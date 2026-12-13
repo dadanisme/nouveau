@@ -4,16 +4,20 @@ import { CategoryIcon } from '@/components/transactions/category-label';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SummaryStripState } from '@/hooks/use-summary-strip';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import { formatAmount, formatBalance } from '@/utils/currency';
 import { type BreakdownGroup, type CategorySpend, formatPercentage } from '@/utils/summary';
 import { interpolate } from '@/utils/string';
 
-const t = en.summary;
+const t = copy.summary;
 
 const BREAKDOWN_ID = 'summary-breakdown';
 
-const EMPTY_MESSAGES = { all: t.noTransactions, expense: t.noExpense, income: t.noIncome };
+const EMPTY_MESSAGE_KEYS = {
+  all: 'noTransactions',
+  expense: 'noExpense',
+  income: 'noIncome',
+} as const;
 
 interface TotalProps {
   label: string;
@@ -168,7 +172,7 @@ export function SummaryStrip({ state, currency, isLoading }: SummaryStripProps) 
           {!isReady ? (
             <Skeleton className="h-10 w-full" />
           ) : breakdownGroups.length === 0 ? (
-            <p className="py-2 text-muted-foreground">{EMPTY_MESSAGES[state.typeFilter]}</p>
+            <p className="py-2 text-muted-foreground">{t[EMPTY_MESSAGE_KEYS[state.typeFilter]]}</p>
           ) : (
             <div className={cn('grid gap-x-10', breakdownGroups.length > 1 && 'grid-cols-2')}>
               {breakdownGroups.map((group) => (

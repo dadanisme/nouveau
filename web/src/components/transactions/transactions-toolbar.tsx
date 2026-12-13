@@ -2,6 +2,7 @@ import {
   CalendarIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DownloadIcon,
   PlusIcon,
   SearchIcon,
   TagIcon,
@@ -18,7 +19,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, DateRange, TypeFilter } from '@/types/transaction';
 import {
   normalizeRange,
@@ -27,13 +28,7 @@ import {
   toLocalDateString,
 } from '@/utils/date';
 
-const t = en.transactions;
-
-const TYPE_OPTIONS: SegmentedOption<TypeFilter>[] = [
-  { value: 'all', label: t.allTypes },
-  { value: 'income', label: t.income },
-  { value: 'expense', label: t.expense },
-];
+const t = copy.transactions;
 
 interface TransactionsToolbarProps {
   periodLabel: string;
@@ -53,6 +48,8 @@ interface TransactionsToolbarProps {
   onCategoryFilterChange: (categoryId: string | null) => void;
   canCreate: boolean;
   onNew: () => void;
+  canExport: boolean;
+  onExport: () => void;
 }
 
 interface DateRangeFilterProps {
@@ -157,8 +154,15 @@ export function TransactionsToolbar({
   onCategoryFilterChange,
   canCreate,
   onNew,
+  canExport,
+  onExport,
 }: TransactionsToolbarProps) {
   const filteredCategory = categories.find((category) => category.id === categoryFilter);
+  const typeOptions: SegmentedOption<TypeFilter>[] = [
+    { value: 'all', label: t.allTypes },
+    { value: 'income', label: t.income },
+    { value: 'expense', label: t.expense },
+  ];
 
   return (
     <div className="page-container flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 py-3">
@@ -214,7 +218,7 @@ export function TransactionsToolbar({
 
       <SegmentedControl
         label={t.typeFilter}
-        options={TYPE_OPTIONS}
+        options={typeOptions}
         value={typeFilter}
         onChange={onTypeFilterChange}
       />
@@ -257,10 +261,22 @@ export function TransactionsToolbar({
         )}
       </div>
 
-      <Button size="sm" className="ml-auto" title={t.newHint} disabled={!canCreate} onClick={onNew}>
-        <PlusIcon />
-        {t.new}
-      </Button>
+      <div className="ml-auto flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          title={canExport ? t.exportCsvHint : t.exportCsvEmpty}
+          disabled={!canExport}
+          onClick={onExport}
+        >
+          <DownloadIcon />
+          {t.exportCsv}
+        </Button>
+        <Button size="sm" title={t.newHint} disabled={!canCreate} onClick={onNew}>
+          <PlusIcon />
+          {t.new}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -24,21 +24,21 @@ import {
   useCategoryManagement,
 } from '@/hooks/use-category-management';
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 import type { Category, TransactionType } from '@/types/transaction';
 import { CATEGORY_NAME_MAX_LENGTH, toIconValue } from '@/utils/category';
 import { interpolate } from '@/utils/string';
 
-const t = en.categories;
+const t = copy.categories;
 
 const HEADER_CLASS = 'h-8 border-y p-0 px-2 text-left text-xs font-medium text-muted-foreground';
 const ICON_BUTTON_CLASS =
   'flex size-6 items-center justify-center rounded-sm text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
 
-const TYPE_LABELS: Record<TransactionType, string> = {
-  expense: en.transactions.expense,
-  income: en.transactions.income,
-};
+const TYPE_LABEL_KEYS = { expense: 'expense', income: 'income' } as const satisfies Record<
+  TransactionType,
+  keyof typeof copy.transactions
+>;
 
 export function CategoriesPage() {
   const { currentWorkspaceId, isLoading } = useWorkspace();
@@ -50,8 +50,8 @@ export function CategoriesPage() {
         <CategoriesView key={currentWorkspaceId ?? 'loading'} />
       ) : (
         <div className="py-16 text-center">
-          <p className="font-medium">{en.workspace.none}</p>
-          <p className="text-muted-foreground">{en.workspace.noneMessage}</p>
+          <p className="font-medium">{copy.workspace.none}</p>
+          <p className="text-muted-foreground">{copy.workspace.noneMessage}</p>
         </div>
       )}
     </Page>
@@ -101,7 +101,7 @@ function CategorySection({ type, categories, management }: CategorySectionProps)
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId} className="flex h-8 items-center gap-2 font-semibold">
-        {TYPE_LABELS[type]}
+        {copy.transactions[TYPE_LABEL_KEYS[type]]}
         {!management.isLoading && (
           <span className="text-xs font-normal text-muted-foreground tabular-nums">
             {categories.length}
@@ -376,7 +376,7 @@ function DeleteCategoryDialog({ management }: { management: CategoryManagement }
             }}
           >
             {management.isDeleting
-              ? en.common.pleaseWait
+              ? copy.common.pleaseWait
               : management.deletingUsageCount
                 ? t.deleteWithTransactions
                 : t.delete}

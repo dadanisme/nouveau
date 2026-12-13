@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { en } from '@/locales/en';
+import { copy } from '@/locales';
 
 interface LegalLinkProps {
   href: string;
@@ -17,7 +17,7 @@ export function LegalLink({ href, className, children }: LegalLinkProps) {
       className={cn('underline-offset-4 hover:underline', className)}
     >
       {children}
-      <span className="sr-only"> {en.legal.opensInNewTab}</span>
+      <span className="sr-only"> {copy.legal.opensInNewTab}</span>
     </a>
   );
 }
