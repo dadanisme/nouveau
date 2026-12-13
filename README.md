@@ -78,7 +78,7 @@ components/                # Native UI components (SwiftUI / Compose via @expo/u
 contexts/                  # React contexts (language, workspace)
 hooks/                     # React Query hooks & screen logic
 locales/                   # Translation files (en, id) + auto-generated key constants (keys.ts)
-modules/                   # Local Expo modules (native charts)
+modules/                   # Local Expo modules (native charts, Android gallery save)
 utils/                     # Pure utility functions
 constants/                 # Accent, sheet options, platform metrics
 lib/                       # Supabase client, i18n singleton, navigation helpers
