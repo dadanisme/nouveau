@@ -6,7 +6,8 @@ import { readFileAsBase64 } from '@/utils/file';
 
 const RECEIPT_API_URL = `${API_BASE_URL}/api/receipts`;
 
-const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+/** What the receipt API accepts; anything else shared (GIF, HEIC) is dropped before sending. */
+export const ALLOWED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
 
 const MAX_FILES = 5;
 

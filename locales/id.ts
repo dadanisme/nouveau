@@ -178,6 +178,11 @@ const id: Translations = {
     wrongAccountMessage: 'Masuk sebagai %{email}.',
     reauthRequiredMessage: 'Konfirmasi lagi bahwa ini Anda, lalu coba lagi.',
     appleRevokeFailedMessage: 'Apple tidak dapat memutuskan akun Anda. Tidak ada yang dihapus.',
+    appleOnlyAndroid:
+      'Akun ini hanya masuk dengan Apple, yang tidak tersedia di Android. Hapus dari iPhone atau iPad, atau hubungi dukungan.',
+    appleNotRevoked:
+      'Sambungan Apple ke Nouveau tetap ada sampai Anda menghapusnya di pengaturan Akun Apple, di bagian Masuk dengan Apple.',
+    help: 'Cara Menghapus Akun',
     deleted: 'Akun Dihapus',
     subscriptionNote:
       'Menghapus akun tidak membatalkan langganan Nouveau Premium. Batalkan di pengaturan %{store}.',

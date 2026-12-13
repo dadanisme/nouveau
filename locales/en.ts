@@ -185,6 +185,11 @@ const en = {
     wrongAccountMessage: 'Sign in as %{email}.',
     reauthRequiredMessage: "Confirm it's you again, then retry.",
     appleRevokeFailedMessage: "Apple couldn't disconnect your account. Nothing was deleted.",
+    appleOnlyAndroid:
+      "This account signs in with Apple only, which isn't available on Android. Delete it from an iPhone or iPad, or contact support.",
+    appleNotRevoked:
+      "Apple's connection to Nouveau stays until you remove it in your Apple Account settings, under Sign in with Apple.",
+    help: 'How to Delete Your Account',
     deleted: 'Account Deleted',
     // #79: an App Store / Google Play subscription outlives the account unless it's cancelled.
     subscriptionNote:

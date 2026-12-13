@@ -42,7 +42,8 @@ const LIGHT_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary
 const DARK_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, primary: ACCENT_HEX } };
 
 /**
- * Android: a share intent replaces the focused screen with the share screen, once per share. Only
+ * Android: a share intent replaces the tabs with the share screen (or opens it over any other
+ * screen, which may hold unsaved edits), once per share. Only
  * its arrival moves, not every later route change, so what the share screen opens over itself
  * (the sign-in prompt, #100) stays open while the share is pending.
  */
@@ -57,7 +58,11 @@ function ShareIntentNavigator() {
     if (shownIntent.current === shareIntent) return;
     shownIntent.current = shareIntent;
     if (segments[0] !== 'shareintent') {
-      router.replace('/shareintent');
+      // A screen with unsaved edits (Add Transaction) holds its removal behind a discard guard, and
+      // the guard's replay of a replace isn't handled: Discard did nothing and the share was lost.
+      // Push over anything but the tabs, so the edits stay under the share screen.
+      if (segments[0] === '(tabs)') router.replace('/shareintent');
+      else router.push('/shareintent');
     }
   }, [hasShareIntent, shareIntent, segments, router]);
 

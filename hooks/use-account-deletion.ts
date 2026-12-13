@@ -14,11 +14,13 @@ import { requestGoogleCredential } from '@/lib/google-auth';
 import { supabase } from '@/lib/supabase';
 import {
   AccountMismatchError,
+  isAppleRevokeSkipped,
   isLinkedAccount,
   resolveReauthProvider,
   unwrapPreview,
   type DeletionPreview,
   type ReauthProvider,
+  type ResolvedDeletionPreview,
 } from '@/utils/account-deletion';
 
 const PREVIEW_URL = `${API_BASE_URL}/api/account/deletion-preview`;
@@ -33,9 +35,17 @@ async function getSessionMethods(): Promise<string[]> {
   );
 }
 
+/** The providers linked to the account, fetched from the server (the cached session can be stale). */
+async function getLinkedProviders(): Promise<string[]> {
+  const { data, error } = await supabase.auth.getUserIdentities();
+  if (error) throw error;
+  return data.identities.map((identity) => identity.provider);
+}
+
 /**
  * What deleting the account would delete and hand over, and how this device re-authenticates
- * (`reauthProvider`, already resolved for the platform: see `resolveReauthProvider`).
+ * (`reauthProvider`, already resolved for the platform: see `resolveReauthProvider`, which can say
+ * `unsupported`, and `appleNotRevoked` for the Apple limitation on Android).
  */
 export function useDeletionPreview() {
   const { session } = useSession();
@@ -43,19 +53,24 @@ export function useDeletionPreview() {
 
   return useQuery({
     queryKey: ['account-deletion-preview', userId],
-    queryFn: async (): Promise<DeletionPreview> => {
+    queryFn: async (): Promise<ResolvedDeletionPreview> => {
       const body = await authenticatedFetch<
         DeletionPreview | { success: boolean; data: DeletionPreview }
       >(PREVIEW_URL);
       const preview = unwrapPreview(body);
-      const needsSessionMethods = preview.reauthProvider === 'apple' && Platform.OS !== 'ios';
+      const appleNotRevoked = isAppleRevokeSkipped(preview.reauthProvider, Platform.OS);
+      const [sessionMethods, linkedProviders] = appleNotRevoked
+        ? await Promise.all([getSessionMethods(), getLinkedProviders()])
+        : [[], []];
       return {
         ...preview,
         reauthProvider: resolveReauthProvider(
           preview.reauthProvider,
           Platform.OS,
-          needsSessionMethods ? await getSessionMethods() : [],
+          sessionMethods,
+          linkedProviders,
         ),
+        appleNotRevoked,
       };
     },
     enabled: !!userId,
