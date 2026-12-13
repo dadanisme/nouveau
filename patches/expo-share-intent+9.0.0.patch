@@ -8,7 +8,7 @@
    let imageContentType: String = UTType.image.identifier
    let videoContentType: String = UTType.movie.identifier
    let textContentType: String = UTType.text.identifier
-@@ -52,7 +53,8 @@
+@@ -52,6 +53,7 @@
          dismissWithError(message: "No content found")
          return
        }
@@ -16,7 +16,6 @@
        for (index, attachment) in (attachments).enumerated() {
          if attachment.hasItemConformingToTypeIdentifier(imageContentType) {
            await handleImages(content: content, attachment: attachment, index: index)
-         } else if attachment.hasItemConformingToTypeIdentifier(videoContentType) {
 @@ -112,16 +114,8 @@
          as? String
        {
@@ -53,7 +52,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load url content !\(String(describing: content))")
-@@ -163,7 +149,6 @@
+@@ -163,28 +149,17 @@
          as? NSDictionary
        {
          Task { @MainActor in
@@ -61,8 +60,9 @@
            if let results = item[NSExtensionJavaScriptPreprocessingResultsKey]
              as? NSDictionary
            {
-@@ -172,19 +157,12 @@
-             )
+-            NSLog(
+-              "[DEBUG] NSExtensionJavaScriptPreprocessingResultsKey \(String(describing: results))"
+-            )
              self.sharedWebUrl.append(
                WebUrl(url: results["baseURI"] as! String, meta: results["meta"] as! String))
 -            // If this is the last item, save sharedText in userDefaults and redirect to host app
@@ -82,7 +82,31 @@
          }
        } else {
          NSLog("[ERROR] Cannot load preprocessing content !\(String(describing: content))")
-@@ -311,13 +289,7 @@
+@@ -196,23 +171,17 @@
+ 
+   private func handlePkPass(content: NSExtensionItem, attachment: NSItemProvider, index: Int) async {
+       Task.detached {
+-          NSLog("[DEBUG] Attempting to handle pkpass file for item \(index)")
+-          NSLog("[DEBUG] Available type identifiers: \(attachment.registeredTypeIdentifiers)")
+   
+           do {
+               if let url = try await attachment.loadItem(forTypeIdentifier: self.pkpassContentType) as? URL {
+-                  NSLog("[DEBUG] Successfully loaded pkpass as URL: \(url.absoluteString)")
+-                  NSLog("[DEBUG] URL path: \(url.path), isFileURL: \(url.isFileURL)")
+                   await self.handleFileURL(content: content, url: url, index: index)
+   
+               } else if let data = try await attachment.loadItem(forTypeIdentifier: self.pkpassContentType) as? Data {
+-                  NSLog("[DEBUG] Successfully loaded pkpass as Data, size: \(data.count) bytes")
+                   let tempFileName = UUID().uuidString + ".pkpass"
+                   let tempFileURL = FileManager.default.temporaryDirectory.appendingPathComponent(tempFileName)
+   
+                   // Writing data to a file is I/O, keep it off the main thread.
+                   try data.write(to: tempFileURL)
+-                  NSLog("[DEBUG] Saved pkpass data to temporary file: \(tempFileURL.path)")
+   
+                   // Handle the newly created temporary file URL.
+                   await self.handleFileURL(content: content, url: tempFileURL, index: index)
+@@ -311,13 +280,7 @@
                  mimeType: mimeType, type: .image))
            }
  
@@ -97,7 +121,7 @@
          }
        } catch {
          NSLog("[ERROR] handleImages: Exception loading image item: \(error)")
-@@ -396,14 +368,7 @@
+@@ -396,14 +359,7 @@
              self.sharedMedia.append(sharedFile)
            }
  
@@ -113,7 +137,7 @@
          }
        } else {
          NSLog("[ERROR] Cannot load video content !\(String(describing: content))")
-@@ -465,11 +430,45 @@
+@@ -465,11 +421,45 @@
            type: .file))
      }
  
@@ -162,8 +186,6 @@
      }
    }
  
-
-
 --- a/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift
 +++ b/node_modules/expo-share-intent/ios/ExpoShareIntentModule.swift
 @@ -84,6 +84,17 @@

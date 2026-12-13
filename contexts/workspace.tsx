@@ -6,7 +6,10 @@ import { WORKSPACE_STORAGE_KEY } from '@/constants/storage-keys';
 import { useGuestSession, useSession } from '@/hooks/use-auth';
 import { useDataSource } from '@/hooks/use-data-source';
 import { useWorkspace as useWorkspaceQuery } from '@/hooks/use-workspaces';
+import { showAlertDialog } from '@/lib/alert-dialog';
+import i18n from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
+import { k } from '@/locales/keys';
 import type { Tables } from '@/types/supabase';
 
 export { WORKSPACE_STORAGE_KEY };
@@ -43,6 +46,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   );
   const [isResolving, setIsResolving] = useState(currentWorkspaceId === null);
   const recoveredStaleIdsRef = useRef<Set<string>>(new Set());
+  const localLoadFailureShownRef = useRef(false);
 
   // Resolve workspace from server when local state is empty
   useEffect(() => {
@@ -58,6 +62,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         } catch (error) {
           console.warn('Could not read the local workspace', error);
           resolved = null;
+          // Without a workspace the guest sees an empty app, so say why (once per launch).
+          if (!localLoadFailureShownRef.current) {
+            localLoadFailureShownRef.current = true;
+            showAlertDialog(
+              i18n.t(k.workspace.localLoadFailed),
+              i18n.t(k.workspace.localLoadFailedMessage),
+            );
+          }
         }
       }
 

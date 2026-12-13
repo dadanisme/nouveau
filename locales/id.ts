@@ -679,6 +679,9 @@ const id: Translations = {
     tokenCopied: 'Disalin',
     copyFailed: 'Gagal menyalin token',
     copyFailedMessage: 'Silakan coba lagi.',
+    localLoadFailed: 'Gagal membuka workspace',
+    localLoadFailedMessage:
+      'Tutup lalu buka Nouveau lagi untuk mencoba. Data Anda di perangkat ini tidak terhapus.',
     inviteCreated: 'Undangan dibuat',
     inviteShareHint:
       'Bagikan token ini kepada penerima. Mereka akan menempelkannya di layar terima.',

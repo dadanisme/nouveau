@@ -106,6 +106,13 @@ export function useDeleteAccountScreen() {
     subscriptionNote: t(k.deleteAccount.subscriptionNote, {
       store: t(getStoreNameKey(Platform.OS)),
     }),
-    manageSubscription: () => void openSubscriptionManagement(),
+    manageSubscription: () => {
+      openSubscriptionManagement().catch(() => {
+        showAlertDialog(
+          t(k.premium.manageFailed),
+          t(k.premium.manageFailedMessage, { store: t(getStoreNameKey(Platform.OS)) }),
+        );
+      });
+    },
   };
 }
