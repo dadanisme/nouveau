@@ -92,6 +92,9 @@ const en = {
   addTransaction: {
     addTransaction: 'Add Transaction',
     editTransaction: 'Edit Transaction',
+    // Edit Transaction opened for an id that no longer exists (deleted, or a stale link).
+    transactionNotFound: 'Transaction not found',
+    transactionNotFoundMessage: 'It may have been deleted, or it could not be loaded.',
     amount: 'Amount',
     addNote: 'Add a note (optional)',
     category: 'Category',
@@ -558,10 +561,32 @@ const en = {
     // Under Login's actions: Apple and Google create an account on first use there too.
     signInAgreement: 'By continuing, you agree to the Terms of Use and Privacy Policy.',
   },
+  // The default categories every new workspace starts with, shown in the app language (the stored
+  // names stay English; see `utils/category-name.ts`). Keys follow `DEFAULT_CATEGORIES`.
+  defaultCategories: {
+    foodDrinks: 'Food & Drinks',
+    transportation: 'Transportation',
+    shopping: 'Shopping',
+    billsUtilities: 'Bills & Utilities',
+    entertainment: 'Entertainment',
+    health: 'Health',
+    education: 'Education',
+    groceries: 'Groceries',
+    transfer: 'Transfer',
+    other: 'Other',
+    salary: 'Salary',
+    freelance: 'Freelance',
+    investment: 'Investment',
+    gift: 'Gift',
+    refund: 'Refund',
+  },
   proofs: {
     title: 'Receipt Proofs',
     failedToLoad: 'Failed to load proofs',
     noProofs: 'No proofs attached',
+    // Proof Viewer opened without a transaction (a stale or malformed link).
+    noTransaction: 'No transaction selected',
+    noTransactionMessage: 'Open receipt proofs from a transaction.',
     unsupportedType: 'Unsupported file type: %{type}',
     pdfFailed: 'Failed to load PDF',
     saving: 'Saving...',
@@ -589,6 +614,14 @@ const en = {
     imagesSection: 'Images',
     pdfsSection: 'PDFs',
     filesSection: 'Files',
+    tooManyFiles: 'Only the first %{max} of %{total} files will be scanned. The rest are skipped.',
+    unsupportedSkipped:
+      "Some files can't be scanned and are skipped. Receipts can be PNG, JPEG, or WebP images, or PDFs.",
+    unsupportedOnly:
+      "This file can't be scanned. Share a PNG, JPEG, or WebP image, or a PDF of the receipt.",
+    fileTooLarge: '"%{name}" is larger than %{limit}. Choose a smaller file.',
+    filesTooLarge: 'These files add up to more than %{limit}. Share fewer or smaller files.',
+    fileUnreadable: 'Couldn\'t read "%{name}". Try sharing it again.',
   },
   datePicker: {
     months: [

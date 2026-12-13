@@ -17,7 +17,7 @@ export const remoteDataSource: DataSource = {
     let query = supabase
       .from('transactions')
       .select(
-        '*, category:categories!category_id(id, name, type, color, icon), receipt_proofs(count)',
+        '*, category:categories!category_id(id, name, type, color, icon, is_default), receipt_proofs(count)',
       )
       .eq('workspace_id', workspaceId)
       .gte('date', start)
@@ -37,7 +37,7 @@ export const remoteDataSource: DataSource = {
     const { data, error } = await supabase
       .from('transactions')
       .select(
-        '*, category:categories!category_id(id, name, type, color, icon), receipt_proofs(count)',
+        '*, category:categories!category_id(id, name, type, color, icon, is_default), receipt_proofs(count)',
       )
       .eq('workspace_id', workspaceId)
       .gte('date', `${year}-01-01`)

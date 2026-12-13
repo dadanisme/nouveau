@@ -295,3 +295,20 @@
      options.debug &&
          console.debug("useShareIntent[parsed] ", JSON.stringify(result, null, 2));
      return result;
+
+--- a/node_modules/expo-share-intent/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt
++++ b/node_modules/expo-share-intent/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt
+@@ -122,7 +122,12 @@
+                 return
+             }
+             if (intent.type == null) return
+-            if (intent.type!!.startsWith("text/plain")) {
++            // A plain-text FILE (a .txt from the Files app) is shared as text/plain too, but its
++            // content is a stream (EXTRA_STREAM) and EXTRA_TEXT is empty: it is a file, not text.
++            val isTextFile = (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE) &&
++                intent.getStringExtra(Intent.EXTRA_TEXT) == null &&
++                intent.hasExtra(Intent.EXTRA_STREAM)
++            if (intent.type!!.startsWith("text/plain") && !isTextFile) {
+                 // text / urls
+                 if (intent.action == Intent.ACTION_SEND) {
+                     notifyShareIntent(mapOf(

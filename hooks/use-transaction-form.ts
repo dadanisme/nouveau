@@ -80,8 +80,11 @@ export function useTransactionForm(transactionId?: string, initialDate?: string)
   const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
   const { mutate: classifyDescription } = useClassifyDescription();
-  const { data: existingTransaction, isLoading: isLoadingTransaction } =
-    useTransaction(transactionId);
+  const {
+    data: existingTransaction,
+    isLoading: isLoadingTransaction,
+    isError: isTransactionError,
+  } = useTransaction(transactionId);
 
   const isEditMode = !!transactionId;
 
@@ -390,10 +393,15 @@ export function useTransactionForm(transactionId?: string, initialDate?: string)
   const isDeleting = deleteTransaction.isPending;
   const isValid = isPositiveAmount(amountString) && !!selectedCategory;
 
+  // Edit mode for a transaction that can't be read (gone, or a stale id): a not-found state, not
+  // an empty form. A disabled query (no data source yet) isn't an error, so loading never shows it.
+  const isNotFound = isEditMode && isTransactionError && !existingTransaction;
+
   // Edit mode shows a placeholder until the transaction is seeded into the form.
   const isLoadingForm =
     isEditMode &&
     !prefilled &&
+    !isNotFound &&
     (isLoadingTransaction ||
       isLoadingCategories ||
       (!!existingTransaction && categories.length > 0));
@@ -426,6 +434,8 @@ export function useTransactionForm(transactionId?: string, initialDate?: string)
     isEditMode,
     isDeleting,
     isLoadingForm,
+    /** Editing, but the transaction doesn't exist (or couldn't be loaded). */
+    isNotFound,
     handleTypeChange,
     setAmountString,
     setDate,

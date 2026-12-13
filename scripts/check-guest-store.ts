@@ -293,13 +293,11 @@ async function main() {
     sortedKeys(listed),
     [...serverRowKeys('transactions'), 'category', 'receipt_proofs'].sort(),
   );
-  checkEqual('list category embeds id, name, type, color, icon', sortedKeys(listed.category), [
-    'color',
-    'icon',
-    'id',
-    'name',
-    'type',
-  ]);
+  checkEqual(
+    'list category embeds id, name, type, color, icon, is_default',
+    sortedKeys(listed.category),
+    ['color', 'icon', 'id', 'is_default', 'name', 'type'],
+  );
   checkEqual('receipt_proofs is [{ count: 0 }]', listed.receipt_proofs, [{ count: 0 }]);
   checkEqual(
     'date is stored as a timestamptz ISO string',

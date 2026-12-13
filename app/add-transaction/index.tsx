@@ -1,9 +1,10 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { AmountFieldRow } from '@/components/amount-field-row';
 import { DateFieldRow } from '@/components/date-field-row';
 import {
   FormButtonRow,
+  FormEmptyRow,
   FormListRow,
   FormLoadingRow,
   FormNavRow,
@@ -17,6 +18,8 @@ import { TransactionFormToolbar } from '@/components/transaction-form-toolbar';
 import { useLanguage } from '@/contexts/language';
 import { useTransactionForm } from '@/hooks/use-transaction-form';
 import { k } from '@/locales/keys';
+
+const NOT_FOUND_SYMBOL = { sf: 'doc.questionmark', material: 'search_off' } as const;
 
 const NOTE_MAX_LENGTH = 100;
 
@@ -46,6 +49,8 @@ export default function AddTransactionScreen() {
   return (
     <>
       <SheetCancelToolbar onPress={form.cancel} />
+      {/* The layout titles an `id` route "Edit Transaction"; there is nothing to edit here. */}
+      {form.isNotFound ? <Stack.Screen options={{ title: '' }} /> : null}
       <TransactionFormToolbar
         isSaving={form.isPending}
         isSaveDisabled={form.isSubmitDisabled}
@@ -55,7 +60,16 @@ export default function AddTransactionScreen() {
       {/* The form must be the screen's root view: the native header tracks its scroll. */}
       {/* The decimal pad has no return key: dragging the form dismisses it. */}
       <NativeForm dismissesKeyboardOnScroll>
-        {form.isLoadingForm ? (
+        {form.isNotFound ? (
+          <FormSection>
+            <FormEmptyRow
+              title={t(k.addTransaction.transactionNotFound)}
+              description={t(k.addTransaction.transactionNotFoundMessage)}
+              symbol={NOT_FOUND_SYMBOL}
+              action={{ title: t(k.common.close), onPress: form.cancel }}
+            />
+          </FormSection>
+        ) : form.isLoadingForm ? (
           <FormSection>
             <FormLoadingRow />
           </FormSection>

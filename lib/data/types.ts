@@ -8,7 +8,7 @@ import type { Tables, TablesInsert, TablesUpdate } from '@/types/supabase';
  */
 
 export type TransactionWithCategory = Tables<'transactions'> & {
-  category: Pick<Tables<'categories'>, 'id' | 'name' | 'type' | 'color' | 'icon'>;
+  category: Pick<Tables<'categories'>, 'id' | 'name' | 'type' | 'color' | 'icon' | 'is_default'>;
   /** Supabase aggregate count from `receipt_proofs(count)` join — always a single-element tuple */
   receipt_proofs: [{ count: number }];
 };

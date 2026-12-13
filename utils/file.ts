@@ -16,6 +16,15 @@ export function formatFileSize(bytes: number | null | undefined): string {
   return `${unitIndex === 0 ? size : size.toFixed(1)} ${UNITS[unitIndex]}`;
 }
 
+/** A file's size in bytes without reading it; 0 when it can't be read. */
+export function getFileSize(uri: string): number {
+  try {
+    return new File(uri).size;
+  } catch {
+    return 0;
+  }
+}
+
 export async function readFileAsBase64(uri: string): Promise<string> {
   const file = new File(uri);
   return file.base64();
