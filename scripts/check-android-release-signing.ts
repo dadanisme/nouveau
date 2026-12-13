@@ -58,8 +58,8 @@ check(
   mediaOptions.isAccessMediaLocationEnabled === false,
 );
 check(
-  'expo-media-library requests only the photo granular permission',
-  JSON.stringify(mediaOptions.granularPermissions) === JSON.stringify(['photo']),
+  'expo-media-library requests no granular permission (saves only; see check-android-permissions)',
+  JSON.stringify(mediaOptions.granularPermissions) === JSON.stringify([]),
 );
 
 check(

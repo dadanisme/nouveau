@@ -45,6 +45,8 @@ app-example
 # generated native folders
 /ios
 /android
+/modules/*/android/build
+/modules/*/android/.cxx
 
 # Claude Code local settings
 .claude/settings.local.json
