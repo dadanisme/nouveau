@@ -332,3 +332,24 @@
                  // text / urls
                  if (intent.action == Intent.ACTION_SEND) {
                      notifyShareIntent(mapOf(
+@@ -223,15 +228,11 @@
+             if (DocumentsContract.isDocumentUri(context, uri)) {
+                 // ExternalStorageProvider
+                 if (isExternalStorageDocument(uri)) {
+-                    val docId = DocumentsContract.getDocumentId(uri)
+-                    val split = docId.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+-                    val type = split[0]
+-
+-                    return if ("primary".equals(type, ignoreCase = true)) {
+-                        Environment.getExternalStorageDirectory().toString() + "/" + split[1]
+-                    } else {
+-                        getDataColumn(uri, null, null)
+-                    }
++                    // Browsing the internal storage (Files app) shares an ExternalStorageProvider
++                    // URI. Its raw /storage/emulated/0/... path can't be opened by the app under
++                    // scoped storage without READ_MEDIA_IMAGES (EACCES), but the stream the share
++                    // grants can: copy it into the cache like every other provider.
++                    return getDataColumn(uri, null, null)
+                 } else if (isDownloadsDocument(uri)) {
+                     return try {
+                         val id = DocumentsContract.getDocumentId(uri)

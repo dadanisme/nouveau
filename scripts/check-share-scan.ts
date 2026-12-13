@@ -6,7 +6,9 @@
  * - the size limits: one file over the limit, then all files together, found before any is read;
  * - the notice and error strings exist in en and id with the placeholders the code passes;
  * - the Android share of a text FILE (text/plain with a stream, B6) is kept in the patched native
- *   module, so it is a file, not an empty text share.
+ *   module, so it is a file, not an empty text share;
+ * - the Android share from the Files app (internal storage) is copied into the cache by the patched
+ *   native module, not reported as a raw /storage/emulated/0 path the app can't open (EACCES).
  *
  * Run: bun scripts/check-share-scan.ts (exits 1 on any failure).
  */
@@ -168,6 +170,22 @@ if (fs.existsSync(nativeModule)) {
   check(
     'installed native module has the text-file fix (run bun install to apply the patch)',
     fs.readFileSync(nativeModule, 'utf8').includes('!isTextFile'),
+  );
+}
+
+// A share from the Files app (browsing the internal storage) is an ExternalStorageProvider URI. The
+// upstream module returned its raw /storage/emulated/0/... path, which the app can't open without
+// READ_MEDIA_IMAGES (blank preview, Scan Receipt "unreadable"). The patch copies the stream instead.
+check(
+  'patch: an ExternalStorageProvider share is copied to the cache, not a raw storage path',
+  patch.includes('-                        Environment.getExternalStorageDirectory().toString()') &&
+    patch.includes('+                    return getDataColumn(uri, null, null)') &&
+    !/^\+.*getExternalStorageDirectory/m.test(patch),
+);
+if (fs.existsSync(nativeModule)) {
+  check(
+    'installed native module never returns the raw external storage path',
+    !fs.readFileSync(nativeModule, 'utf8').includes('getExternalStorageDirectory().toString()'),
   );
 }
 const shareIntentPlugin = (appJson.expo.plugins as unknown[]).find(
