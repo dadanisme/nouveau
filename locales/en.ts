@@ -696,6 +696,9 @@ const en = {
     tokenCopied: 'Copied',
     copyFailed: "Couldn't copy token",
     copyFailedMessage: 'Please try again.',
+    localLoadFailed: "Couldn't open your workspace",
+    localLoadFailedMessage:
+      'Close and reopen Nouveau to try again. Your data on this device is not deleted.',
     inviteCreated: 'Invite created',
     inviteShareHint: 'Share this token with the invitee. They will paste it on the accept screen.',
     accept: 'Accept',
