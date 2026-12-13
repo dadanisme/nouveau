@@ -34,6 +34,8 @@ changing them.
 
 - [ ] `VITE_SUPABASE_URL`
 - [ ] `VITE_SUPABASE_KEY` (the publishable/anon key, never the service-role key)
+- [ ] `VITE_APPLE_SIGNIN_ENABLED` (optional: `true` shows the Sign in with Apple button. Set it only
+      after the Apple setup in section 5 is done and verified, then redeploy.)
 - [ ] `VITE_POSTHOG_KEY` (optional: turns on cookieless analytics; without it nothing is
       loaded or sent. Also enable cookieless tracking in the PostHog project settings.)
 
@@ -93,7 +95,36 @@ Check, and add only what is missing:
 - [ ] If the OAuth consent screen is still in "Testing", only listed test users can sign in on
       the web; publish it (or add the users) when ready.
 
-## 5. After the first deploy
+## 5. Sign in with Apple (optional, needs an Apple Developer account)
+
+The web build ships the button but hides it until `VITE_APPLE_SIGNIN_ENABLED=true`. With the flag
+unset nothing changes for users. The flow is `signInWithOAuth({ provider: 'apple' })` (a redirect
+through Supabase); mobile keeps using the native `signInWithIdToken` flow.
+
+Do these in order. Only the account owner can do steps 1 to 4.
+
+- [ ] Apple Developer → Identifiers → **Services IDs** → create one (for example
+      `com.muhammadramdan.nouveau.web`). Enable _Sign in with Apple_ and configure it:
+      primary App ID `com.muhammadramdan.nouveau`, Domain `<project-ref>.supabase.co`,
+      Return URL `https://<project-ref>.supabase.co/auth/v1/callback`.
+- [ ] Apple Developer → Keys → create a key with _Sign in with Apple_ enabled. Download the `.p8`
+      once and note the Key ID. The Team ID is the one already used by the iOS app.
+- [ ] Generate the **client secret** (an ES256 JWT: `iss` = Team ID, `sub` = Services ID, `aud` =
+      `https://appleid.apple.com`, signed with the `.p8`). It expires after at most 6 months:
+      set a reminder to regenerate it, or web Apple sign-in breaks silently. Never commit the
+      `.p8` or the JWT.
+- [ ] Supabase dashboard → Authentication → Providers → **Apple** → enable. In _Client IDs_ list the
+      Services ID **and** the iOS bundle id `com.muhammadramdan.nouveau` (comma separated), so
+      native iOS sign-in keeps working. Paste the JWT as the secret.
+- [ ] Redirect URLs from step 3 are already enough (Apple returns to Supabase, which returns to
+      the app).
+- [ ] Vercel → Environment Variables → `VITE_APPLE_SIGNIN_ENABLED` = `true` (Production), then
+      redeploy (it is a build-time value).
+- [ ] Test with a real Apple ID that already uses the iOS app: it must land in the same account
+      (same Apple `sub` inside one Team). Also test a fresh Apple ID, with and without _Hide My
+      Email_.
+
+## 6. After the first deploy
 
 - [ ] Open `https://app.nouveau.my.id/categories` directly (deep link served by the rewrite).
 - [ ] Sign in with email and with Google; both land back on `app.nouveau.my.id`.

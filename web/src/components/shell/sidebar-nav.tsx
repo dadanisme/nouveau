@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from '@tanstack/react-router';
-import { ArrowLeftRight, type LucideIcon, Tags } from 'lucide-react';
+import { ArrowLeftRight, ChartColumn, type LucideIcon, Tags } from 'lucide-react';
 
 import { copy } from '@/locales';
 
@@ -11,6 +11,7 @@ const NAV_ITEMS: {
 }[] = [
   { to: '/', label: 'transactions', icon: ArrowLeftRight, exact: true },
   { to: '/categories', label: 'categories', icon: Tags, exact: false },
+  { to: '/insights', label: 'insights', icon: ChartColumn, exact: false },
 ];
 
 export function SidebarNav() {

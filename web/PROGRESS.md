@@ -51,6 +51,19 @@ Tick items as they land. Note the PR number next to each milestone when merged.
 - [x] Verified in Chrome on the test account (gaps listed in `SPEC.md`)
 - [ ] PR merged
 
+## Insights page (branch `feat/web-wave2`)
+
+- [x] `/insights`: month/year period in the URL, headline, summary, monthly spending chart (year only, inline SVG, no chart library), spending and income by category
+- [x] `utils/insights.ts` (ported mobile logic) with Vitest; `insights` copy in English and Indonesian; sidebar entry
+- [x] Differences from mobile and the missing drill-down recorded in `SPEC.md` (Post-v1: insights)
+- [ ] Verified in a browser on a real account, PR merged
+
+## Shared workspaces (branch `feat/web-wave2`)
+
+- [x] Create workspace dialog (switcher), `/workspaces` (details, members, invites, sent invites, leave, delete), incoming invitations with accept/decline, `/invite?token=` route, safe `redirect` on `/login`
+- [x] Pure helpers with Vitest (`utils/redirect.ts`, `invite.ts`, `workspace-errors.ts`, `workspace-member.ts`, `workspace.ts`); English and Indonesian copy; decisions in `SPEC.md` (Post-v1: shared workspaces)
+- [ ] Verified in a browser against the real backend (RPC error texts, RLS, OAuth redirect allow-list), PR merged
+
 ## External changes log
 
 - 2026-10-01 Vercel: created project `nouveau-web` (account `dadanisme`), linked from `web/`.

@@ -25,12 +25,13 @@ bun run format       # Prettier
 
 Copy `.env.example` to `.env.local` (gitignored) and fill in:
 
-| Variable            | What it is                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL` | Supabase project URL (same value as the root `EXPO_PUBLIC_SUPABASE_URL`)           |
-| `VITE_SUPABASE_KEY` | Supabase publishable/anon key (same value as the root `EXPO_PUBLIC_SUPABASE_KEY`)  |
-| `VITE_POSTHOG_KEY`  | Optional PostHog project key. Unset means analytics off and no PostHog code loaded |
-| `VITE_POSTHOG_HOST` | Optional PostHog host (default `https://us.i.posthog.com`)                         |
+| Variable                    | What it is                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`         | Supabase project URL (same value as the root `EXPO_PUBLIC_SUPABASE_URL`)                           |
+| `VITE_SUPABASE_KEY`         | Supabase publishable/anon key (same value as the root `EXPO_PUBLIC_SUPABASE_KEY`)                  |
+| `VITE_APPLE_SIGNIN_ENABLED` | Optional. `true` shows the Sign in with Apple button (needs the Apple provider set up in Supabase) |
+| `VITE_POSTHOG_KEY`          | Optional PostHog project key. Unset means analytics off and no PostHog code loaded                 |
+| `VITE_POSTHOG_HOST`         | Optional PostHog host (default `https://us.i.posthog.com`)                                         |
 
 The custom API base URL (`https://moneymail-api-1016548251938.asia-southeast2.run.app`) is fixed in `src/lib/api.ts`.
 

@@ -19,6 +19,7 @@ import {
   startOfPreviousMonth,
   toDateKey,
   toLocalDateString,
+  yearRange,
 } from '@/utils/date';
 
 describe('toLocalDateString / toDateKey', () => {
@@ -55,6 +56,17 @@ describe('monthRange', () => {
   it('handles February in leap and common years', () => {
     expect(monthRange({ year: 2024, month: 1 }).to).toBe('2024-02-29');
     expect(monthRange({ year: 2026, month: 1 }).to).toBe('2026-02-28');
+  });
+});
+
+describe('yearRange', () => {
+  it('covers January 1st to December 31st', () => {
+    expect(yearRange(2026)).toEqual({ from: '2026-01-01', to: '2026-12-31' });
+  });
+
+  it('ends exclusively on January 1st of the next year, so the last day is included', () => {
+    expect(rangeEndExclusive(yearRange(2026))).toBe('2027-01-01');
+    expect(rangeEndExclusive(yearRange(2024))).toBe('2025-01-01');
   });
 });
 

@@ -27,6 +27,12 @@ describe('sanitizePath', () => {
   it('replaces uuid segments', () => {
     expect(sanitizePath(`/categories/${UUID}/edit`)).toBe('/categories/:id/edit');
   });
+
+  it('never keeps an invite token or a return path with one', () => {
+    expect(sanitizePath('/invite?token=secret-token')).toBe('/invite');
+    expect(sanitizePath('https://app.example.com/invite?token=secret-token')).toBe('/invite');
+    expect(sanitizePath('/login?redirect=%2Finvite%3Ftoken%3Dsecret-token')).toBe('/login');
+  });
 });
 
 describe('sanitizeProps', () => {
@@ -129,6 +135,22 @@ describe('sanitizeOutgoingEvent', () => {
     });
     expect(result).not.toHaveProperty('$set');
     expect(result).not.toHaveProperty('$set_once');
+  });
+
+  it('strips an invite token from the pageview URL', () => {
+    const result = sanitizeOutgoingEvent({
+      event: '$pageview',
+      properties: {
+        $current_url: 'https://app.example.com/invite?token=secret-token',
+        $pathname: '/invite?token=secret-token',
+        $referrer: 'https://app.example.com/login?redirect=%2Finvite%3Ftoken%3Dsecret-token',
+      },
+    });
+    expect(result?.properties).toEqual({
+      $current_url: 'https://app.example.com/invite',
+      $pathname: '/invite',
+    });
+    expect(JSON.stringify(result)).not.toContain('secret-token');
   });
 
   it('keeps allowed custom events', () => {

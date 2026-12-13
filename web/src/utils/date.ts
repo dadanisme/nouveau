@@ -100,6 +100,11 @@ export function monthRange({ year, month }: YearMonth): DateRange {
   return { from: `${prefix}-01`, to: `${prefix}-${pad(getDaysInMonth(year, month))}` };
 }
 
+/** First and last day of a calendar year, inclusive; queries send `rangeEndExclusive(range)` as the bound. */
+export function yearRange(year: number): DateRange {
+  return { from: `${year}-01-01`, to: `${year}-12-31` };
+}
+
 /** Orders two date keys into a range, so a range picked backwards still works. */
 export function normalizeRange(a: string, b: string): DateRange {
   return a <= b ? { from: a, to: b } : { from: b, to: a };
