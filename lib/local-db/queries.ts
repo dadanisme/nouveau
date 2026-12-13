@@ -63,7 +63,7 @@ export const TRANSACTION_COLUMNS = [
 ] as const satisfies readonly (keyof TransactionRow)[];
 
 /** The category fields a transaction list embeds (`category:categories!category_id(...)`). */
-const LIST_CATEGORY_COLUMNS = ['id', 'name', 'type', 'color', 'icon'] as const;
+const LIST_CATEGORY_COLUMNS = ['id', 'name', 'type', 'color', 'icon', 'is_default'] as const;
 
 // Columns an update may change: never the id, and `updated_at` is set here.
 const WORKSPACE_UPDATABLE = ['home_currency', 'is_personal', 'name', 'owner_id'] as const;
@@ -183,6 +183,7 @@ function mapListTransaction(raw: Raw): TransactionWithCategory {
       type: raw.c_type as string,
       color: raw.c_color as string,
       icon: raw.c_icon as string | null,
+      is_default: toNullableBool(raw.c_is_default),
     },
     receipt_proofs: [{ count: 0 }],
   };

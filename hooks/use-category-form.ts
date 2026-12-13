@@ -46,7 +46,8 @@ function errorMessage(error: unknown): string {
  * Screen hook for the `category-form` sheet route: add (no `id`) or edit/delete a category.
  *
  * The edited category is read once from the categories cache and seeded into the form, so a later
- * refetch (or the delete itself) never resets what the user typed. The icon and color pickers push
+ * refetch (or the delete itself) never resets what the user typed. Saving waits for the category
+ * list to refetch (`refreshCategories`) before `onSuccess` closes the sheet. The icon and color pickers push
  * inside this sheet's Stack on iOS (root sheets on Android); their results come back through
  * `useSheetResult`. Leaving with unsaved changes (Cancel, swipe-down) is confirmed first.
  */
@@ -121,8 +122,17 @@ export function useCategoryForm() {
     const iconValue = toCategoryIconValue(icon);
 
     if (editingCategory) {
+      // The form shows a default category in the app language, but its stored name is English
+      // (guest upload matches on it), so an unchanged name is left out of the update.
+      const nameChanged = trimmedName !== editingCategory.name.trim();
       updateCategory.mutate(
-        { id: editingCategory.id, name: trimmedName, type, color, icon: iconValue },
+        {
+          id: editingCategory.id,
+          name: nameChanged ? trimmedName : undefined,
+          type,
+          color,
+          icon: iconValue,
+        },
         {
           onSuccess: onSaved,
           onError: (error) =>

@@ -19,3 +19,14 @@ export function getErrorCode(error: unknown): string | undefined {
   }
   return undefined;
 }
+
+/**
+ * Whether a read failed because the row isn't there (so retrying can't help): the local store's
+ * `NotFoundError`, PostgREST's `PGRST116` (`.single()` matched no row) or Postgres `22P02` (an id
+ * that isn't a valid uuid, which can't match any row either).
+ */
+export function isNotFoundError(error: unknown): boolean {
+  if (error instanceof Error && error.name === 'NotFoundError') return true;
+  const code = getErrorCode(error);
+  return code === 'PGRST116' || code === '22P02';
+}

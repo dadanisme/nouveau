@@ -25,6 +25,7 @@ import { isSaveableImage } from '@/utils/file';
 
 const SYMBOLS = {
   warning: { sf: 'exclamationmark.triangle', material: 'warning' },
+  missing: { sf: 'doc.questionmark', material: 'search_off' },
   document: { sf: 'doc', material: 'description' },
 } as const satisfies Record<string, FormSymbol>;
 
@@ -40,7 +41,7 @@ const PLACEHOLDER_HEIGHT = 220;
  * Save to Photos and Share actions use the system photo library and share sheet.
  */
 export default function ProofViewerScreen() {
-  const { transactionId } = useLocalSearchParams<{ transactionId: string }>();
+  const { transactionId } = useLocalSearchParams<{ transactionId?: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: proofs, isLoading, error } = useProofs(transactionId);
@@ -85,6 +86,15 @@ export default function ProofViewerScreen() {
             />
           )}
         </Stack.Toolbar>
+      )}
+
+      {/* A stale or malformed link: nothing to load. The header's Close / back leaves. */}
+      {!transactionId && (
+        <ScreenPlaceholder
+          title={t(k.proofs.noTransaction)}
+          description={t(k.proofs.noTransactionMessage)}
+          symbol={SYMBOLS.missing}
+        />
       )}
 
       {isLoading && (

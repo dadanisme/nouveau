@@ -7,11 +7,15 @@ import { usePeriodNavToolbar } from '@/components/period-nav-toolbar';
 import { TransactionRow } from '@/components/transaction-row';
 import { TransactionsHeaderToolbar } from '@/components/transactions-header-toolbar';
 import { useLanguage } from '@/contexts/language';
+import { usePeriodTitle } from '@/hooks/use-period-title';
 import { useTransactionsScreen } from '@/hooks/use-transactions-screen';
 import { k } from '@/locales/keys';
 import { getAddActionPlacement } from '@/utils/platform';
 
 const ADD_ACTION_PLACEMENT = getAddActionPlacement();
+
+// Android header actions: previous, month menu, next, filter (Add is the FAB).
+const ANDROID_HEADER_ACTIONS = 4;
 
 const EMPTY_SYMBOL = { sf: 'list.bullet.rectangle', material: 'receipt_long' } as const;
 
@@ -25,11 +29,13 @@ export default function TransactionsScreen() {
   const { t } = useLanguage();
   const screen = useTransactionsScreen();
   const periodToolbar = usePeriodNavToolbar(screen.nav);
+  const title = usePeriodTitle(screen.nav, ANDROID_HEADER_ACTIONS);
 
   return (
     <>
-      {/* The full month, as on Insights; the system truncates the inline title if it must. */}
-      <Stack.Screen options={{ title: screen.nav.label }} />
+      {/* The full month, as on Insights; on Android a short one ("Dec 2026") when the four actions
+          and a large font leave no room for it. */}
+      <Stack.Screen options={{ title }} />
       {periodToolbar.leftToolbar}
       <TransactionsHeaderToolbar
         leadingItems={periodToolbar.rightItems}

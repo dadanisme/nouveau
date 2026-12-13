@@ -9,11 +9,12 @@ import i18n from '@/lib/i18n';
 import { leaveToHome } from '@/lib/navigation';
 import { k } from '@/locales/keys';
 import { useGuestSession } from '@/hooks/use-auth';
-import { ALLOWED_MIME_TYPES, useScanReceipt } from '@/hooks/use-scan-receipt';
+import { useScanReceipt } from '@/hooks/use-scan-receipt';
 import { useRequireAiConsent } from '@/hooks/use-require-ai-consent';
 import { useRequirePremium } from '@/hooks/use-require-premium';
 import { isAiConsentRequiredError } from '@/utils/ai-consent';
 import { isPremiumRequiredError } from '@/utils/premium';
+import { getMimeKind, getShareNotices, selectScanFiles } from '@/utils/share-scan';
 
 /**
  * How long to wait before scanning again when the server says `premium_required` but this device
@@ -72,8 +73,10 @@ export function useShareIntentScreen() {
     const others: CategorizedFile[] = [];
 
     for (const file of shareIntent.files ?? []) {
-      const isImage = file.mimeType.startsWith('image/');
-      const isPdf = file.mimeType === 'application/pdf';
+      // A share can arrive with no mime type (the native side reports what it can read).
+      const kind = getMimeKind(file.mimeType);
+      const isImage = kind === 'image';
+      const isPdf = kind === 'pdf';
       const categorized: CategorizedFile = { ...file, isImage, isPdf };
 
       if (isImage) images.push(categorized);
@@ -84,9 +87,15 @@ export function useShareIntentScreen() {
     return { imageFiles: images, pdfFiles: pdfs, otherFiles: others };
   }, [shareIntent.files]);
 
-  // Only formats the API accepts: a lone GIF would otherwise send a scan with no files.
-  const canScan = [...imageFiles, ...pdfFiles].some((file) =>
-    ALLOWED_MIME_TYPES.includes(file.mimeType),
+  // Only formats the API accepts, at most the first 5: a lone GIF would otherwise send a scan with
+  // no files, and the notices say what is left out (too many files, unsupported types).
+  const selection = useMemo(
+    () => selectScanFiles([...imageFiles, ...pdfFiles, ...otherFiles]),
+    [imageFiles, pdfFiles, otherFiles],
+  );
+  const canScan = selection.scannable.length > 0;
+  const notices = getShareNotices(selection).map(({ kind, max, total }) =>
+    i18n.t(k.shareIntent[kind], { max, total }),
   );
   const isScanning = scanReceipt.isPending || isRechecking;
 
@@ -168,6 +177,7 @@ export function useShareIntentScreen() {
     pdfFiles,
     otherFiles,
     canScan,
+    notices,
     isScanning,
     handleDismiss,
     handleScanReceipt,

@@ -297,7 +297,11 @@ export function FormToggleRow({ title, icon, value, onValueChange, disabled }: F
   );
 }
 
-/** A row showing the current option; tapping it opens a Material dropdown menu of the options. */
+/**
+ * A row showing the current option; tapping it opens a Material dropdown menu of the options. The
+ * menu anchors to a trailing expand arrow, not the whole row, so it opens at the row's trailing
+ * edge instead of the screen's left edge and leaves the neighbouring row's title readable.
+ */
 export function FormPickerRow<T extends string>({
   title,
   icon,
@@ -305,45 +309,53 @@ export function FormPickerRow<T extends string>({
   selection,
   onSelectionChange,
 }: FormPickerRowProps<T>) {
+  const colors = useMaterialColors();
   const [expanded, setExpanded] = useState(false);
   const current = options.find((option) => option.value === selection);
 
   return (
-    <DropdownMenu expanded={expanded} onDismissRequest={() => setExpanded(false)}>
-      <DropdownMenu.Trigger>
-        <ListItem modifiers={[clickable(() => setExpanded(true))]}>
-          <RowIcon icon={icon} />
-          <ListItem.HeadlineContent>
-            <Text>{title}</Text>
-          </ListItem.HeadlineContent>
-          {current ? (
-            <ListItem.SupportingContent>
-              <Text>{current.label}</Text>
-            </ListItem.SupportingContent>
-          ) : null}
-        </ListItem>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Items>
-        {options.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => {
-              setExpanded(false);
-              if (option.value !== selection) onSelectionChange(option.value);
-            }}
-          >
-            <DropdownMenuItem.Text>
-              <Text>{option.label}</Text>
-            </DropdownMenuItem.Text>
-            {option.value === selection ? (
-              <DropdownMenuItem.TrailingIcon>
-                <Icon source={require('@/assets/icons/check.xml')} />
-              </DropdownMenuItem.TrailingIcon>
-            ) : null}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenu.Items>
-    </DropdownMenu>
+    <ListItem modifiers={[clickable(() => setExpanded(true))]}>
+      <RowIcon icon={icon} />
+      <ListItem.HeadlineContent>
+        <Text>{title}</Text>
+      </ListItem.HeadlineContent>
+      {current ? (
+        <ListItem.SupportingContent>
+          <Text>{current.label}</Text>
+        </ListItem.SupportingContent>
+      ) : null}
+      <ListItem.TrailingContent>
+        <DropdownMenu expanded={expanded} onDismissRequest={() => setExpanded(false)}>
+          <DropdownMenu.Trigger>
+            {/* Decorative: the row names itself and its value. */}
+            <Icon
+              source={require('@/assets/icons/expand_more.xml')}
+              tint={colors.onSurfaceVariant}
+            />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Items>
+            {options.map((option) => (
+              <DropdownMenuItem
+                key={option.value}
+                onClick={() => {
+                  setExpanded(false);
+                  if (option.value !== selection) onSelectionChange(option.value);
+                }}
+              >
+                <DropdownMenuItem.Text>
+                  <Text>{option.label}</Text>
+                </DropdownMenuItem.Text>
+                {option.value === selection ? (
+                  <DropdownMenuItem.TrailingIcon>
+                    <Icon source={require('@/assets/icons/check.xml')} />
+                  </DropdownMenuItem.TrailingIcon>
+                ) : null}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenu.Items>
+        </DropdownMenu>
+      </ListItem.TrailingContent>
+    </ListItem>
   );
 }
 

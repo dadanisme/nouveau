@@ -91,6 +91,8 @@ const id: Translations = {
   addTransaction: {
     addTransaction: 'Tambah Transaksi',
     editTransaction: 'Edit Transaksi',
+    transactionNotFound: 'Transaksi tidak ditemukan',
+    transactionNotFoundMessage: 'Transaksi mungkin sudah dihapus atau tidak dapat dimuat.',
     amount: 'Jumlah',
     addNote: 'Tambah catatan (opsional)',
     category: 'Kategori',
@@ -544,10 +546,29 @@ const id: Translations = {
     signInAgreement:
       'Dengan melanjutkan, Anda menyetujui Ketentuan Penggunaan dan Kebijakan Privasi.',
   },
+  defaultCategories: {
+    foodDrinks: 'Makanan & Minuman',
+    transportation: 'Transportasi',
+    shopping: 'Belanja',
+    billsUtilities: 'Tagihan & Utilitas',
+    entertainment: 'Hiburan',
+    health: 'Kesehatan',
+    education: 'Pendidikan',
+    groceries: 'Bahan Makanan',
+    transfer: 'Transfer',
+    other: 'Lainnya',
+    salary: 'Gaji',
+    freelance: 'Freelance',
+    investment: 'Investasi',
+    gift: 'Hadiah',
+    refund: 'Pengembalian Dana',
+  },
   proofs: {
     title: 'Bukti Penerimaan',
     failedToLoad: 'Gagal memuat bukti',
     noProofs: 'Tidak ada bukti terlampir',
+    noTransaction: 'Tidak ada transaksi dipilih',
+    noTransactionMessage: 'Buka bukti struk dari sebuah transaksi.',
     unsupportedType: 'Tipe file tidak didukung: %{type}',
     pdfFailed: 'Gagal memuat PDF',
     saving: 'Menyimpan...',
@@ -575,6 +596,15 @@ const id: Translations = {
     imagesSection: 'Gambar',
     pdfsSection: 'PDF',
     filesSection: 'File',
+    tooManyFiles: 'Hanya %{max} file pertama dari %{total} file yang dipindai. Sisanya dilewati.',
+    unsupportedSkipped:
+      'Beberapa file tidak bisa dipindai dan dilewati. Struk bisa berupa gambar PNG, JPEG, atau WebP, atau PDF.',
+    unsupportedOnly:
+      'File ini tidak bisa dipindai. Bagikan gambar PNG, JPEG, atau WebP, atau PDF struk.',
+    fileTooLarge: '"%{name}" lebih besar dari %{limit}. Pilih file yang lebih kecil.',
+    filesTooLarge:
+      'Total file ini lebih dari %{limit}. Bagikan file yang lebih sedikit atau lebih kecil.',
+    fileUnreadable: 'Tidak bisa membaca "%{name}". Coba bagikan lagi.',
   },
   datePicker: {
     months: [

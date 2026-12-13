@@ -19,6 +19,7 @@ const SYMBOLS = {
   link: { sf: 'link', material: 'link' },
   pdf: { sf: 'doc.richtext', material: 'picture_as_pdf' },
   file: { sf: 'doc', material: 'draft' },
+  notice: { sf: 'exclamationmark.triangle', material: 'warning' },
 } as const satisfies Record<string, FormSymbol>;
 
 const SCAN_ICON = {
@@ -28,7 +29,7 @@ const SCAN_ICON = {
 
 /**
  * Content shared into the app, as a native form: a section per kind (text or link, images, PDFs,
- * other files) and a Scan Receipt action. The header's leading Close (xmark) dismisses.
+ * other files) and notices (more than 5 files, unsupported types), and a Scan Receipt action. The header's leading Close (xmark) dismisses.
  */
 export default function ShareIntentScreen() {
   const { t } = useLanguage();
@@ -40,6 +41,7 @@ export default function ShareIntentScreen() {
     pdfFiles,
     otherFiles,
     canScan,
+    notices,
     isScanning,
     handleDismiss,
     handleScanReceipt,
@@ -105,6 +107,14 @@ export default function ShareIntentScreen() {
                   subtitle={formatFileSize(file.size)}
                   symbol={SYMBOLS.file}
                 />
+              ))}
+            </FormSection>
+          ) : null}
+
+          {notices.length > 0 ? (
+            <FormSection>
+              {notices.map((notice) => (
+                <FormDetailRow key={notice} title={notice} symbol={SYMBOLS.notice} />
               ))}
             </FormSection>
           ) : null}
