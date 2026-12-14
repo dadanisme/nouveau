@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { copy } from '@/locales';
+import { en } from '@/locales/en';
+import { id } from '@/locales/id';
 
 import {
   classifyWorkspaceError,
@@ -72,5 +74,23 @@ describe('workspaceErrorMessage', () => {
     expect(workspaceErrorMessage(err('   '))).toBe(copy.common.unexpectedError);
     expect(workspaceErrorMessage(null)).toBe(copy.common.unexpectedError);
     expect(workspaceErrorMessage({})).toBe(copy.common.unexpectedError);
+  });
+});
+
+describe('has_data copy (workspace delete blocked by 23503)', () => {
+  it('maps 23503 to the transactions message', () => {
+    expect(workspaceErrorMessage(err('violates foreign key constraint', '23503'))).toBe(
+      copy.workspaces.errors.hasData,
+    );
+    expect(workspaceErrorMessage(err('workspace still has transactions', '23503'))).toBe(
+      copy.workspaces.errors.hasData,
+    );
+  });
+
+  it('names transactions and no longer mentions categories, in both languages', () => {
+    expect(id.workspaces.errors.hasData).toMatch(/transaksi/i);
+    expect(id.workspaces.errors.hasData).not.toMatch(/kategori/i);
+    expect(en.workspaces.errors.hasData).toMatch(/transactions/i);
+    expect(en.workspaces.errors.hasData).not.toMatch(/categor/i);
   });
 });

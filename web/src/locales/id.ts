@@ -241,7 +241,7 @@ export const id: Translations = {
     errors: {
       notAllowed: 'Anda tidak punya izin untuk melakukan itu.',
       onlyOwner: 'Hanya pemilik workspace yang dapat melakukan itu.',
-      hasData: 'Workspace ini masih memiliki kategori atau transaksi, jadi belum bisa dihapus.',
+      hasData: 'Workspace ini masih memiliki transaksi, jadi belum bisa dihapus.',
       expired: 'Undangan ini telah kedaluwarsa.',
       revoked: 'Undangan ini telah dicabut.',
       accepted: 'Undangan ini sudah diterima.',

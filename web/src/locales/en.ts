@@ -236,7 +236,7 @@ export const en = {
     errors: {
       notAllowed: "You don't have permission to do that.",
       onlyOwner: 'Only the workspace owner can do that.',
-      hasData: "This workspace still has categories or transactions, so it can't be deleted yet.",
+      hasData: "This workspace still has transactions, so it can't be deleted yet.",
       expired: 'This invite has expired.',
       revoked: 'This invite has been revoked.',
       accepted: 'This invite was already accepted.',
