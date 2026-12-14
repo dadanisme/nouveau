@@ -51,8 +51,10 @@ app-example
 # Claude Code local settings
 .claude/settings.local.json
 
-# Supabase CLI local artifacts
-supabase/
+# Supabase CLI local artifacts (supabase/migrations/ is tracked)
+supabase/.temp/
+supabase/.branches/
+supabase/.env*
 
 # Playwright MCP session artifacts
 .playwright-mcp/

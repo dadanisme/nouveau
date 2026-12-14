@@ -720,8 +720,7 @@ const id: Translations = {
     errorInviteRevoked: 'Undangan ini telah dicabut',
     errorEmailMismatch: 'Undangan dikirim ke email yang berbeda',
     errorInviteNotFound: 'Undangan tidak ditemukan',
-    errorDeleteHasData:
-      'Workspace ini masih memiliki kategori atau transaksi, jadi belum bisa dihapus.',
+    errorDeleteHasData: 'Workspace ini masih memiliki transaksi, jadi belum bisa dihapus.',
   },
 };
 
