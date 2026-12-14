@@ -675,16 +675,12 @@ const id: Translations = {
     you: 'Anda',
     remove: 'Hapus',
     revoke: 'Cabut',
-    copyToken: 'Salin token',
-    tokenCopied: 'Disalin',
-    copyFailed: 'Gagal menyalin token',
-    copyFailedMessage: 'Silakan coba lagi.',
     localLoadFailed: 'Gagal membuka workspace',
     localLoadFailedMessage:
       'Tutup lalu buka Nouveau lagi untuk mencoba. Data Anda di perangkat ini tidak terhapus.',
     inviteCreated: 'Undangan dibuat',
     inviteShareHint:
-      'Bagikan token ini kepada penerima. Mereka akan menempelkannya di layar terima.',
+      'Minta penerima masuk ke Nouveau dengan email ini, lalu buka Pengaturan > Workspace > Undangan dan ketuk Terima. Bisa juga lewat app.nouveau.my.id.',
     accept: 'Terima',
     accepting: 'Memproses…',
     decline: 'Tolak',
