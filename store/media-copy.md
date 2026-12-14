@@ -24,14 +24,14 @@ The pill for beat 1 is two lines on screen: "Keluarga Arif" and "Bersama". Beat 
 
 Headlines (`store/art/src/screens/spec.ts`):
 
-| #   | Screen             | ID                                 | EN                              |
-| --- | ------------------ | ---------------------------------- | ------------------------------- |
-| 01  | Workspace settings | Keuangan keluarga, terbuka bersama | Family finance, out in the open |
-| 02  | Transactions       | Semua transaksi, satu tampilan     | Every transaction, one view     |
-| 03  | Add Transaction    | Catat dalam hitungan detik         | Log it in seconds               |
-| 04  | Scan Receipt       | Foto struk, tak perlu mengetik     | Snap a receipt, skip the typing |
-| 05  | Insights           | Tahu ke mana uang pergi            | Know where your money goes      |
-| 06  | Welcome            | Mulai tanpa akun                   | Start without an account        |
+| #   | Screen             | ID                                 | EN                                |
+| --- | ------------------ | ---------------------------------- | --------------------------------- |
+| 01  | Workspace settings | Keuangan keluarga, terbuka bersama | Family finance, out in the open   |
+| 02  | Transactions       | Semua transaksi, satu tampilan     | Every transaction, one view       |
+| 03  | Add Transaction    | Catat dalam hitungan detik         | Log it in seconds                 |
+| 04  | Scan Receipt       | Bagikan struk, tak perlu mengetik  | Share a receipt, no typing needed |
+| 05  | Insights           | Tahu ke mana uang pergi            | Know where your money goes        |
+| 06  | Welcome            | Mulai tanpa akun                   | Start without an account          |
 
 ## Header and Search Results (iOS 27+, artwork variant "family")
 

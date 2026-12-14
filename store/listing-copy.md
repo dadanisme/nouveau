@@ -1,6 +1,6 @@
 # App Store listing copy (#85)
 
-Draft for App Store Connect, iOS 1.0.0. Indonesian (`id`) is the primary localisation, English (U.S.) is added. Tone: casual "kamu",
+Draft for App Store Connect, iOS 1.1.0. Indonesian (`id`) is the primary localisation, English (U.S.) is added. Tone: casual "kamu",
 as in the preview video. No prices in the text (Apple's creative-asset rule, and prices change). Limits: name 30, subtitle 30,
 promotional text 170, keywords 100, description 4000.
 
@@ -18,15 +18,15 @@ promotional text 170, keywords 100, description 4000.
 
 **Name:** Nouveau: Keuangan Keluarga
 
-**Subtitle:** Catat bersama pasangan
+**Subtitle:** Catat bersama, tanpa rahasia
 
 **Promotional text:**
 
-Catat keuangan keluarga bersama pasangan, tanpa rahasia. Undang anggota, lihat transaksi yang sama, dan coba Premium gratis 7 hari.
+Catat keuangan keluarga bersama pasangan, tanpa rahasia. Bagikan struk ke Nouveau tanpa mengetik, dan coba Premium gratis 7 hari.
 
 **Keywords:**
 
-catat,pengeluaran,pemasukan,anggaran,budget,struk,pasangan,transaksi,uang,dompet,bersama,laporan
+pengeluaran,pemasukan,struk,transaksi,uang,dompet,laporan,suami,istri,gaji,bulanan,pasangan,pindai
 
 **Description:**
 
@@ -62,15 +62,15 @@ Kebijakan Privasi: https://www.nouveau.my.id/privacy
 
 **Name:** Nouveau: Family Finance
 
-**Subtitle:** Track it with your partner
+**Subtitle:** Track together, no secrets
 
 **Promotional text:**
 
-Track family finances with your partner, no secrets. Invite members, see the same transactions, and try Premium free for 7 days.
+Track family finances with your partner, no secrets. Share a receipt to Nouveau with no typing, and try Premium free for 7 days.
 
 **Keywords:**
 
-expense,tracker,budget,couple,shared,receipt,scanner,spending,income,partner,household,wallet
+expense,couple,shared,receipt,scanner,spending,income,household,wallet,money,salary,savings,partner
 
 **Description:**
 
@@ -107,5 +107,5 @@ Privacy Policy: https://www.nouveau.my.id/privacy
 - **Sign-in information** for App Review (the demo account's email and password): typed by the maintainer. Credentials are not stored in the repo.
 - **Review notes, App Privacy answers and age rating:** see `privacy-and-review.md`. All were entered in App Store Connect on 2026-11-11.
 
-Entered in App Store Connect on 2026-11-11: the Indonesian (primary) and English (U.S.) text above, the six screenshots per language, and the
-Header and Search Results assets per language. The preview video was uploaded by the maintainer.
+v1.0.0 copy and media (six screenshots per language, Header and Search Results assets, and preview video) were entered in App Store
+Connect on 2026-11-11. The v1.1.0 ASO fields above (Subtitle, Promotional text, and Keywords) are synced for the v1.1.0 submission.

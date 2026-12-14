@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nouveau",
     "slug": "nouveau",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "nouveau",
@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.muhammadramdan.nouveau",
+      "buildNumber": "22",
       "appleTeamId": "C4SQMCY5WT",
       "usesAppleSignIn": true,
       "infoPlist": {
