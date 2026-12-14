@@ -28,7 +28,11 @@ import { getErrorCode, getErrorMessage } from '@/utils/error';
 import { getHomeCurrencyOptions } from '@/utils/workspace';
 import { getMemberDisplayName } from '@/utils/workspace-member';
 
-/** Postgres foreign key violation: the workspace still has rows (categories, transactions). */
+/**
+ * Postgres foreign key violation (`23503`): the workspace still has transactions or receipt proofs.
+ * The `workspaces_cleanup_empty_categories_before_delete` trigger raises it for those; the default
+ * categories alone never block a delete, the trigger removes them first.
+ */
 const FOREIGN_KEY_VIOLATION = '23503';
 
 /**

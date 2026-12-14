@@ -737,8 +737,7 @@ const en = {
     errorInviteRevoked: 'This invite has been revoked',
     errorEmailMismatch: 'This invite was sent to a different email',
     errorInviteNotFound: 'Invite not found',
-    errorDeleteHasData:
-      'This workspace still has categories or transactions, so it can’t be deleted yet.',
+    errorDeleteHasData: 'This workspace still has transactions, so it can’t be deleted yet.',
   },
 };
 
