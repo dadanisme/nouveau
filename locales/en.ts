@@ -692,15 +692,12 @@ const en = {
     you: 'You',
     remove: 'Remove',
     revoke: 'Revoke',
-    copyToken: 'Copy token',
-    tokenCopied: 'Copied',
-    copyFailed: "Couldn't copy token",
-    copyFailedMessage: 'Please try again.',
     localLoadFailed: "Couldn't open your workspace",
     localLoadFailedMessage:
       'Close and reopen Nouveau to try again. Your data on this device is not deleted.',
     inviteCreated: 'Invite created',
-    inviteShareHint: 'Share this token with the invitee. They will paste it on the accept screen.',
+    inviteShareHint:
+      'Ask them to sign in to Nouveau with this email, then open Settings > Workspaces > Invitations and tap Accept. They can also use app.nouveau.my.id.',
     accept: 'Accept',
     accepting: 'Accepting…',
     decline: 'Decline',

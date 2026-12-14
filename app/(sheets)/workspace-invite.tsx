@@ -16,39 +16,34 @@ import { k } from '@/locales/keys';
 
 const ICONS = {
   send: { sf: 'paperplane', md: require('@/assets/icons/mail.xml') },
-  copy: { sf: 'doc.on.doc', md: require('@/assets/icons/content_copy.xml') },
   done: { sf: 'checkmark', md: require('@/assets/icons/check.xml') },
 } as const;
 
 /**
  * Workspace invite sheet. Param: `workspaceId`. A native form with the email field; once sent,
- * the invite token with a copy action. iOS sends from the header (Cancel / Send) and closes the
- * token step with a leading Close; Android's headerless sheet keeps Send and Done rows. A failed
- * invite shows a native alert.
+ * a confirmation with the invited address and how they accept (no token: the phone app has no
+ * paste screen). iOS sends from the header (Cancel / Send) and closes the confirmation with a
+ * leading Close; Android's headerless sheet keeps Send and Done rows. A failed invite shows a
+ * native alert.
  */
 export default function WorkspaceInviteSheet() {
   const { t } = useLanguage();
   const invite = useWorkspaceInviteSheet();
 
-  if (invite.createdToken) {
+  if (invite.sentEmail) {
     return (
       <>
         <Stack.Screen options={{ title: t(k.workspace.inviteCreated) }} />
         {SHEET_HAS_HEADER ? <SheetCloseToolbar onPress={invite.close} /> : null}
         <NativeForm title={t(k.workspace.inviteCreated)}>
           <FormSection footer={t(k.workspace.inviteShareHint)}>
-            <FormListRow title={invite.createdToken} />
+            <FormListRow title={invite.sentEmail} />
           </FormSection>
-          <FormSection>
-            <FormButtonRow
-              title={invite.isCopied ? t(k.workspace.tokenCopied) : t(k.workspace.copyToken)}
-              icon={ICONS.copy}
-              onPress={invite.copyToken}
-            />
-            {SHEET_HAS_HEADER ? null : (
+          {SHEET_HAS_HEADER ? null : (
+            <FormSection>
               <FormButtonRow title={t(k.common.done)} icon={ICONS.done} onPress={invite.close} />
-            )}
-          </FormSection>
+            </FormSection>
+          )}
         </NativeForm>
       </>
     );
