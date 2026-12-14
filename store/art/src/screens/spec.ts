@@ -17,7 +17,7 @@ export const HEADLINES: Record<ShotNo, Record<Lang, string>> = {
   '01': { id: 'Keuangan keluarga, terbuka bersama', en: 'Family finance, out in the open' },
   '02': { id: 'Semua transaksi, satu tampilan', en: 'Every transaction, one view' },
   '03': { id: 'Catat dalam hitungan detik', en: 'Log it in seconds' },
-  '04': { id: 'Foto struk, tak perlu mengetik', en: 'Snap a receipt, skip the typing' },
+  '04': { id: 'Bagikan struk, tak perlu mengetik', en: 'Share a receipt, no typing needed' },
   '05': { id: 'Tahu ke mana uang pergi', en: 'Know where your money goes' },
   '06': { id: 'Mulai tanpa akun', en: 'Start without an account' },
 };
