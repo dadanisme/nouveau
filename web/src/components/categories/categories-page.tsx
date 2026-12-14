@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { copy } from '@/locales';
 import type { Category, TransactionType } from '@/types/transaction';
 import { CATEGORY_NAME_MAX_LENGTH, toIconValue } from '@/utils/category';
+import { getCategoryDisplayName } from '@/utils/category-name';
 import { interpolate } from '@/utils/string';
 
 const t = copy.categories;
@@ -203,7 +204,7 @@ function CategoryRow({ category, management }: CategoryRowProps) {
         <IconPicker
           icon={category.icon}
           color={category.color}
-          categoryName={category.name}
+          categoryName={getCategoryDisplayName(category)}
           onSelect={(iconName) => management.changeIcon(category, iconName)}
         />
       </td>
@@ -218,7 +219,7 @@ function CategoryRow({ category, management }: CategoryRowProps) {
         {isRenaming ? (
           <TextCellEditor
             label={t.columns.name}
-            initialValue={category.name}
+            initialValue={getCategoryDisplayName(category)}
             maxLength={CATEGORY_NAME_MAX_LENGTH}
             onCommit={(text) => management.rename(category, text)}
             onCancel={management.cancelRenaming}
@@ -230,7 +231,7 @@ function CategoryRow({ category, management }: CategoryRowProps) {
             onClick={() => management.startRenaming(category)}
             className="flex h-8 w-full items-center gap-2 px-2 text-left outline-none focus-visible:bg-muted"
           >
-            <span className="truncate font-medium">{category.name}</span>
+            <span className="truncate font-medium">{getCategoryDisplayName(category)}</span>
             {category.is_default && (
               <span className="shrink-0 rounded-sm bg-muted px-1 text-[0.7rem] text-muted-foreground">
                 {t.defaultTag}
@@ -243,7 +244,7 @@ function CategoryRow({ category, management }: CategoryRowProps) {
       <td className={cn(CELL_CLASS, 'border-l')}>
         <ColorPicker
           color={category.color}
-          categoryName={category.name}
+          categoryName={getCategoryDisplayName(category)}
           onSelect={(color) => management.changeColor(category, color)}
         />
       </td>
@@ -251,7 +252,7 @@ function CategoryRow({ category, management }: CategoryRowProps) {
       <td className={CELL_CLASS}>
         <button
           type="button"
-          aria-label={interpolate(t.deleteNamed, { name: category.name })}
+          aria-label={interpolate(t.deleteNamed, { name: getCategoryDisplayName(category) })}
           title={t.delete}
           onClick={() => management.requestDelete(category)}
           className={cn(
@@ -356,7 +357,9 @@ function DeleteCategoryDialog({ management }: { management: CategoryManagement }
         <AlertDialogHeader>
           <AlertDialogTitle>{t.deleteTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            {interpolate(t.deleteMessage, { name: deleting?.name ?? '' })}{' '}
+            {interpolate(t.deleteMessage, {
+              name: deleting ? getCategoryDisplayName(deleting) : '',
+            })}{' '}
             {usageMessage(management.deletingUsageCount, management.isUsageUnknown)}
           </AlertDialogDescription>
         </AlertDialogHeader>

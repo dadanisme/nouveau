@@ -27,6 +27,7 @@ const food: TransactionCategory = {
   type: 'expense',
   color: '#EF4444',
   icon: null,
+  is_default: false,
 };
 const transport: TransactionCategory = {
   id: 'cat-transport',
@@ -34,6 +35,7 @@ const transport: TransactionCategory = {
   type: 'expense',
   color: '#3B82F6',
   icon: null,
+  is_default: false,
 };
 const salary: TransactionCategory = {
   id: 'cat-salary',
@@ -41,6 +43,7 @@ const salary: TransactionCategory = {
   type: 'income',
   color: '#16A34A',
   icon: null,
+  is_default: false,
 };
 
 let nextId = 1;

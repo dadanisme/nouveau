@@ -50,7 +50,8 @@ describe('Indonesian copy', () => {
   it('actually translates (not a copy of English) apart from brand and shared words', () => {
     const same = Object.keys(enLeaves).filter((path) => enLeaves[path] === idLeaves[path]);
     // Brand names and words identical in both languages, e.g. "Nouveau" and "Email".
-    expect(same.length).toBeLessThan(15);
+    // Two default category names ("Freelance", "Transfer") are the same word in both.
+    expect(same.length).toBeLessThan(18);
     expect(idLeaves['common.appName']).toBe('Nouveau');
   });
 

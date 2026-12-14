@@ -26,7 +26,7 @@ export function useTransactions(workspaceId: string | null | undefined, range: D
       for (let page = 0; ; page += 1) {
         const { data, error } = await supabase
           .from('transactions')
-          .select('*, category:categories!category_id(id, name, type, color, icon)')
+          .select('*, category:categories!category_id(id, name, type, color, icon, is_default)')
           .eq('workspace_id', workspaceId!)
           .gte('date', range.from)
           .lt('date', rangeEndExclusive(range))

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { setLanguage } from '@/locales';
 
 import type { TransactionCategory, TransactionWithCategory } from '@/types/transaction';
 import {
@@ -15,6 +17,7 @@ const food: TransactionCategory = {
   type: 'expense',
   color: '#EF4444',
   icon: 'Ionicons/fast-food',
+  is_default: false,
 };
 const transport: TransactionCategory = {
   id: 'cat-transport',
@@ -22,6 +25,7 @@ const transport: TransactionCategory = {
   type: 'expense',
   color: '#3B82F6',
   icon: null,
+  is_default: false,
 };
 const salary: TransactionCategory = {
   id: 'cat-salary',
@@ -29,6 +33,7 @@ const salary: TransactionCategory = {
   type: 'income',
   color: '#16A34A',
   icon: 'Ionicons/cash',
+  is_default: false,
 };
 
 let nextId = 1;
@@ -115,6 +120,35 @@ describe('computeSummary', () => {
     expect(computeSummary(filterTransactions(rows, { ...none, search: 'coffee' })).expense).toBe(
       25_000,
     );
+  });
+});
+
+describe('computeCategoryBreakdown with default category names', () => {
+  afterEach(() => setLanguage('id', { persist: false }));
+
+  const defaultFood: TransactionCategory = {
+    ...food,
+    id: 'cat-default-food',
+    name: 'Food & Drinks',
+    is_default: true,
+  };
+  const renamed: TransactionCategory = { ...defaultFood, id: 'cat-renamed', name: 'Jajan' };
+  const custom: TransactionCategory = { ...defaultFood, id: 'cat-custom', is_default: false };
+
+  it('names an untouched default in the app language and leaves other names alone', () => {
+    const list = [tx(defaultFood, 30), tx(renamed, 20), tx(custom, 10)];
+    setLanguage('id', { persist: false });
+    expect(computeCategoryBreakdown(list, 'expense').map((entry) => entry.name)).toEqual([
+      'Makanan & Minuman',
+      'Jajan',
+      'Food & Drinks',
+    ]);
+    setLanguage('en', { persist: false });
+    expect(computeCategoryBreakdown(list, 'expense').map((entry) => entry.name)).toEqual([
+      'Food & Drinks',
+      'Jajan',
+      'Food & Drinks',
+    ]);
   });
 });
 

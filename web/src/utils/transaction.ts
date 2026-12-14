@@ -211,6 +211,7 @@ export function buildTransactionFromDraft(
         type: category.type,
         color: category.color,
         icon: category.icon,
+        is_default: category.is_default,
       },
     },
   };
