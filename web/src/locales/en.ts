@@ -250,13 +250,15 @@ export const en = {
     title: 'Transactions',
     new: 'New',
     newHint: 'New transaction (N)',
-    exportCsv: 'Export CSV',
-    exportCsvHint: 'Download the transactions shown as a CSV file',
-    exportCsvEmpty: 'No transactions to export',
-    exportCsvSuccess: 'Exported %{count} transactions',
-    exportCsvSuccessOne: 'Exported 1 transaction',
-    // Header and type cells of the exported CSV file, in the app language.
-    csv: {
+    exportExcel: 'Export Excel',
+    exportExcelHint: 'Download the transactions shown as an Excel file',
+    exportExcelEmpty: 'No transactions to export',
+    exportExcelError: 'Failed to export Excel file',
+    exportExcelSuccess: 'Exported %{count} transactions',
+    exportExcelSuccessOne: 'Exported 1 transaction',
+    // Sheet name, header and type cells of the exported Excel file, in the app language.
+    excel: {
+      sheetName: 'Transactions',
       date: 'Date',
       description: 'Description',
       category: 'Category',

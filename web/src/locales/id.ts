@@ -255,13 +255,15 @@ export const id: Translations = {
     title: 'Transaksi',
     new: 'Baru',
     newHint: 'Transaksi baru (N)',
-    exportCsv: 'Ekspor CSV',
-    exportCsvHint: 'Unduh transaksi yang ditampilkan sebagai file CSV',
-    exportCsvEmpty: 'Tidak ada transaksi untuk diekspor',
-    exportCsvSuccess: '%{count} transaksi diekspor',
-    exportCsvSuccessOne: '1 transaksi diekspor',
-    // Header and type cells of the exported CSV file, in the app language.
-    csv: {
+    exportExcel: 'Ekspor Excel',
+    exportExcelHint: 'Unduh transaksi yang ditampilkan sebagai file Excel',
+    exportExcelEmpty: 'Tidak ada transaksi untuk diekspor',
+    exportExcelError: 'Gagal mengekspor file Excel',
+    exportExcelSuccess: '%{count} transaksi diekspor',
+    exportExcelSuccessOne: '1 transaksi diekspor',
+    // Sheet name, header and type cells of the exported Excel file, in the app language.
+    excel: {
+      sheetName: 'Transaksi',
       date: 'Tanggal',
       description: 'Deskripsi',
       category: 'Kategori',

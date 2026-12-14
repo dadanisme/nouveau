@@ -2,7 +2,7 @@
 // touches the network or the DOM, so the PII rules are unit-testable.
 
 export const ANALYTICS_EVENTS = [
-  'export_csv',
+  'export_excel',
   'transaction_created',
   'language_changed',
   'password_reset_requested',

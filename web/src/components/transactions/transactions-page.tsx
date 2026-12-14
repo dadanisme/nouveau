@@ -6,7 +6,7 @@ import { TransactionsTable } from '@/components/transactions/transactions-table'
 import { TransactionsToolbar } from '@/components/transactions/transactions-toolbar';
 import { useWorkspace } from '@/contexts/workspace-context';
 import { useDraftRow } from '@/hooks/use-draft-row';
-import { useExportCsv } from '@/hooks/use-export-csv';
+import { useExportExcel } from '@/hooks/use-export-excel';
 import { useHotkey } from '@/hooks/use-hotkey';
 import { useSummaryStrip } from '@/hooks/use-summary-strip';
 import { useTransactionActions } from '@/hooks/use-transaction-actions';
@@ -48,7 +48,7 @@ function TransactionsView() {
   const { table, selectedTransactions, clearSelection, editingCell, startEditing, stopEditing } =
     useTransactionsTable(page.transactions);
   // The rows as the table shows them: after search, filters and the active sort.
-  const exporter = useExportCsv({
+  const exporter = useExportExcel({
     transactions: table.getRowModel().rows.map((row) => row.original),
     homeCurrency: page.homeCurrency,
     range: page.range,
@@ -113,7 +113,8 @@ function TransactionsView() {
         canCreate={actions.canCreate}
         onNew={draftRow.openAtTop}
         canExport={exporter.canExport}
-        onExport={exporter.exportCsv}
+        isExporting={exporter.isExporting}
+        onExport={exporter.exportExcel}
       />
 
       {!page.error && (
