@@ -49,6 +49,7 @@ interface TransactionsToolbarProps {
   canCreate: boolean;
   onNew: () => void;
   canExport: boolean;
+  isExporting?: boolean;
   onExport: () => void;
 }
 
@@ -155,6 +156,7 @@ export function TransactionsToolbar({
   canCreate,
   onNew,
   canExport,
+  isExporting = false,
   onExport,
 }: TransactionsToolbarProps) {
   const filteredCategory = categories.find((category) => category.id === categoryFilter);
@@ -265,12 +267,12 @@ export function TransactionsToolbar({
         <Button
           variant="outline"
           size="sm"
-          title={canExport ? t.exportCsvHint : t.exportCsvEmpty}
-          disabled={!canExport}
+          title={canExport ? t.exportExcelHint : t.exportExcelEmpty}
+          disabled={!canExport || isExporting}
           onClick={onExport}
         >
           <DownloadIcon />
-          {t.exportCsv}
+          {t.exportExcel}
         </Button>
         <Button size="sm" title={t.newHint} disabled={!canCreate} onClick={onNew}>
           <PlusIcon />

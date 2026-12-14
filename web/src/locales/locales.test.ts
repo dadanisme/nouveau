@@ -123,14 +123,14 @@ describe('active language', () => {
   });
 
   it('interpolates the active language copy', () => {
-    expect(interpolate(copy.transactions.exportCsvSuccess, { count: 3 })).toBe(
+    expect(interpolate(copy.transactions.exportExcelSuccess, { count: 3 })).toBe(
       '3 transaksi diekspor',
     );
     expect(interpolate(copy.forgotPassword.resendIn, { seconds: 42 })).toBe(
       'Kirim lagi dalam 42 dtk',
     );
     setLanguage('en', { persist: false });
-    expect(interpolate(copy.transactions.exportCsvSuccess, { count: 3 })).toBe(
+    expect(interpolate(copy.transactions.exportExcelSuccess, { count: 3 })).toBe(
       'Exported 3 transactions',
     );
     expect(interpolate(copy.forgotPassword.resendIn, { seconds: 42 })).toBe('Send again in 42s');

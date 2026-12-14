@@ -72,7 +72,7 @@ describe('sanitizeProps', () => {
 
 describe('isAnalyticsEvent', () => {
   it('only accepts the allowed events', () => {
-    expect(isAnalyticsEvent('export_csv')).toBe(true);
+    expect(isAnalyticsEvent('export_excel')).toBe(true);
     expect(isAnalyticsEvent('$autocapture')).toBe(false);
     expect(isAnalyticsEvent('$identify')).toBe(false);
     expect(isAnalyticsEvent(undefined)).toBe(false);
@@ -154,7 +154,7 @@ describe('sanitizeOutgoingEvent', () => {
   });
 
   it('keeps allowed custom events', () => {
-    const result = sanitizeOutgoingEvent({ event: 'export_csv', properties: { row_count: 3 } });
+    const result = sanitizeOutgoingEvent({ event: 'export_excel', properties: { row_count: 3 } });
     expect(result?.properties).toEqual({ row_count: 3 });
   });
 });
