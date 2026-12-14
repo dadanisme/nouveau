@@ -21,7 +21,7 @@ export type WorkspaceErrorKind =
   | 'not_found'
   | 'other';
 
-/** Postgres foreign key violation: the workspace still has categories or transactions. */
+/** Postgres foreign key violation: the workspace still has transactions. */
 const FOREIGN_KEY_VIOLATION = '23503';
 const INSUFFICIENT_PRIVILEGE = '42501';
 

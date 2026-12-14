@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
+import { clearDeletedWorkspaceCaches, deleteWorkspace } from '@/utils/workspace-delete';
 import { NoRowsAffectedError } from '@/utils/workspace-errors';
 
 /**
@@ -59,17 +60,9 @@ export function useDeleteWorkspace() {
   const refreshWorkspaces = useRefreshWorkspaces();
 
   return useMutation({
-    mutationFn: async ({ id }: { id: string }) => {
-      const { error, count } = await supabase
-        .from('workspaces')
-        .delete({ count: 'exact' })
-        .eq('id', id);
-      if (error) throw error;
-      if (count === 0) throw new NoRowsAffectedError();
-    },
+    mutationFn: ({ id }: { id: string }) => deleteWorkspace(supabase, id),
     onSuccess: async (_data, { id }) => {
-      queryClient.removeQueries({ queryKey: ['workspace-members', id] });
-      queryClient.removeQueries({ queryKey: ['workspace-invites', id] });
+      clearDeletedWorkspaceCaches(queryClient, id);
       await refreshWorkspaces();
     },
   });
