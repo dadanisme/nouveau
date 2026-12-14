@@ -285,6 +285,7 @@ describe('buildTransactionFromDraft', () => {
           type: 'expense',
           color: '#EF4444',
           icon: 'Ionicons/fast-food',
+          is_default: false,
         },
       },
     });

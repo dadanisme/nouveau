@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { setLanguage } from '@/locales';
 import type { TransactionWithCategory } from '@/types/transaction';
 import {
   buildTransactionsCsv,
@@ -21,7 +22,14 @@ function tx(overrides: Partial<TransactionWithCategory> = {}): TransactionWithCa
     home_currency: 'IDR',
     type: 'expense',
     category_id: 'cat-food',
-    category: { id: 'cat-food', name: 'Food', type: 'expense', color: '#EF4444', icon: 'x' },
+    category: {
+      id: 'cat-food',
+      name: 'Food',
+      type: 'expense',
+      color: '#EF4444',
+      icon: 'x',
+      is_default: false,
+    },
     created_at: null,
     updated_at: null,
     user_id: 'user-1',
@@ -34,6 +42,10 @@ function tx(overrides: Partial<TransactionWithCategory> = {}): TransactionWithCa
 function bodyLines(csv: string): string[] {
   return csv.slice(CSV_BOM.length).split('\r\n').slice(1, -1);
 }
+
+// The export follows the app language: pin it so the tests do not depend on the default.
+setLanguage('en', { persist: false });
+afterEach(() => setLanguage('en', { persist: false }));
 
 describe('neutralizeFormula', () => {
   it.each(['=cmd|calc', '+1', '-1+1', '@SUM(A1)', '\tTAB', '\rCR', '  =1+1', ' \t-2'])(
@@ -88,7 +100,7 @@ describe('buildTransactionsCsv', () => {
       csv.startsWith(CSV_BOM + 'Date,Description,Category,Type,Amount,Currency,Amount (IDR)\r\n'),
     ).toBe(true);
     expect(csv.endsWith('\r\n')).toBe(true);
-    expect(bodyLines(csv)).toEqual(['2026-12-05,Lunch,Food,expense,25000,IDR,25000']);
+    expect(bodyLines(csv)).toEqual(['2026-12-05,Lunch,Food,Expense,25000,IDR,25000']);
   });
 
   it('writes only the header for no rows', () => {
@@ -110,7 +122,7 @@ describe('buildTransactionsCsv', () => {
       [tx({ amount: 12.5, currency: 'USD', home_amount: 195000.4, type: 'income' })],
       'IDR',
     );
-    expect(bodyLines(csv)).toEqual(['2026-12-05,Lunch,Food,income,12.50,USD,195000']);
+    expect(bodyLines(csv)).toEqual(['2026-12-05,Lunch,Food,Income,12.50,USD,195000']);
   });
 
   it('leaves the home amount empty when it is not in the workspace currency', () => {
@@ -162,8 +174,63 @@ describe('buildTransactionsCsv', () => {
     );
     const lines = bodyLines(csv);
     expect(lines[0]).toContain('Bakso 🍜 日本');
-    expect(lines[1]).toBe('2026-12-05,,Food,expense,25000,IDR,25000');
-    expect(lines[2]).toBe('2026-12-05,,Food,expense,25000,IDR,25000');
+    expect(lines[1]).toBe('2026-12-05,,Food,Expense,25000,IDR,25000');
+    expect(lines[2]).toBe('2026-12-05,,Food,Expense,25000,IDR,25000');
+  });
+});
+
+describe('buildTransactionsCsv in Indonesian', () => {
+  it('writes Indonesian headers, type and default category names', () => {
+    setLanguage('id', { persist: false });
+    const csv = buildTransactionsCsv(
+      [
+        tx({ category: { ...tx().category, name: 'Food & Drinks', is_default: true } }),
+        tx({
+          type: 'income',
+          category: { ...tx().category, name: 'Salary', type: 'income', is_default: true },
+        }),
+        tx({ category: { ...tx().category, name: 'Food', is_default: false } }),
+      ],
+      'IDR',
+    );
+    expect(
+      csv.startsWith(CSV_BOM + 'Tanggal,Deskripsi,Kategori,Tipe,Jumlah,Mata Uang,Jumlah (IDR)\r\n'),
+    ).toBe(true);
+    expect(bodyLines(csv)).toEqual([
+      '2026-12-05,Lunch,Makanan & Minuman,Pengeluaran,25000,IDR,25000',
+      '2026-12-05,Lunch,Gaji,Pemasukan,25000,IDR,25000',
+      '2026-12-05,Lunch,Food,Pengeluaran,25000,IDR,25000',
+    ]);
+    expect(csv.endsWith('\r\n')).toBe(true);
+  });
+
+  it('names the home column generically when there is no currency', () => {
+    setLanguage('id', { persist: false });
+    expect(buildTransactionsCsv([], null)).toBe(
+      CSV_BOM + 'Tanggal,Deskripsi,Kategori,Tipe,Jumlah,Mata Uang,Jumlah (mata uang utama)\r\n',
+    );
+  });
+
+  it('still neutralises a formula in a translated export', () => {
+    setLanguage('id', { persist: false });
+    const csv = buildTransactionsCsv(
+      [tx({ category: { ...tx().category, name: '=HYPERLINK("x")', is_default: true } })],
+      'IDR',
+    );
+    expect(bodyLines(csv)[0]).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});
+
+describe('buildTransactionsCsv in English', () => {
+  it('writes English headers, type and default category names', () => {
+    const csv = buildTransactionsCsv(
+      [tx({ category: { ...tx().category, name: 'Food & Drinks', is_default: true } })],
+      'IDR',
+    );
+    expect(
+      csv.startsWith(CSV_BOM + 'Date,Description,Category,Type,Amount,Currency,Amount (IDR)\r\n'),
+    ).toBe(true);
+    expect(bodyLines(csv)[0]).toBe('2026-12-05,Lunch,Food & Drinks,Expense,25000,IDR,25000');
   });
 });
 

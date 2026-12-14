@@ -8,6 +8,7 @@ import {
 
 import { copy } from '@/locales';
 import type { TransactionWithCategory } from '@/types/transaction';
+import { getCategoryDisplayName } from '@/utils/category-name';
 import { toDateKey } from '@/utils/date';
 import { compareNewestFirst } from '@/utils/transaction';
 
@@ -43,7 +44,7 @@ export function createTransactionsTableColumns() {
       header: labels.description,
       enableSorting: false,
     }),
-    helper.accessor((row) => row.category.name, {
+    helper.accessor((row) => getCategoryDisplayName(row.category), {
       id: 'category',
       header: labels.category,
       enableSorting: false,

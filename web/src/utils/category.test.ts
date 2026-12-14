@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { setLanguage } from '@/locales';
 
 import { CATEGORY_COLORS } from '@/lib/category-colors';
 import { CATEGORY_ICON_GROUPS } from '@/lib/category-icon-groups';
@@ -6,6 +8,7 @@ import { getCategoryIconSvg } from '@/lib/category-icons';
 import type { Category } from '@/types/transaction';
 import {
   CATEGORY_NAME_MAX_LENGTH,
+  filterCategories,
   groupCategoriesByType,
   normalizeCategoryName,
   toIconValue,
@@ -70,5 +73,37 @@ describe('category pickers', () => {
   it('offers colours as #RRGGBB, the form categories are stored in', () => {
     expect(CATEGORY_COLORS.length).toBeGreaterThan(0);
     for (const color of CATEGORY_COLORS) expect(color).toMatch(/^#[0-9A-F]{6}$/i);
+  });
+});
+
+describe('filterCategories with default category names', () => {
+  afterEach(() => setLanguage('id', { persist: false }));
+
+  const list: Category[] = [
+    { ...category('c-groc', 'expense'), name: 'Groceries', is_default: true },
+    { ...category('c-trans', 'expense'), name: 'Transportation', is_default: true },
+    { ...category('c-snack', 'expense'), name: 'Bahan snack', is_default: false },
+    { ...category('c-salary', 'income'), name: 'Salary', is_default: true },
+  ];
+
+  it('searches and orders by the Indonesian display name', () => {
+    setLanguage('id', { persist: false });
+    expect(filterCategories(list, 'bahan').map((c) => c.id)).toEqual(['c-groc', 'c-snack']);
+    expect(filterCategories(list, 'gaji').map((c) => c.id)).toEqual(['c-salary']);
+    // "Salary" is no longer the shown name, so the English word finds nothing.
+    expect(filterCategories(list, 'salary')).toEqual([]);
+    // Expense first, alphabetical by shown name: Bahan Makanan, Bahan snack, Transportasi.
+    expect(filterCategories(list, '').map((c) => c.id)).toEqual([
+      'c-groc',
+      'c-snack',
+      'c-trans',
+      'c-salary',
+    ]);
+  });
+
+  it('searches the English names in English', () => {
+    setLanguage('en', { persist: false });
+    expect(filterCategories(list, 'salary').map((c) => c.id)).toEqual(['c-salary']);
+    expect(filterCategories(list, 'gaji')).toEqual([]);
   });
 });

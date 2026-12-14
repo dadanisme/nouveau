@@ -1,4 +1,5 @@
 import type { TransactionType, TransactionWithCategory, TypeFilter } from '@/types/transaction';
+import { getCategoryDisplayName } from '@/utils/category-name';
 import { computeTotals } from '@/utils/transaction';
 
 export interface Summary {
@@ -59,7 +60,7 @@ export function computeCategoryBreakdown(
     else {
       byCategory.set(tx.category.id, {
         id: tx.category.id,
-        name: tx.category.name,
+        name: getCategoryDisplayName(tx.category),
         color: tx.category.color,
         icon: tx.category.icon,
         amount: tx.home_amount,

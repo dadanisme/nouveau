@@ -5,7 +5,10 @@ export type Category = Tables<'categories'>;
 export type TransactionType = 'income' | 'expense';
 
 /** The category fields joined onto every transaction row (same join as mobile). */
-export type TransactionCategory = Pick<Category, 'id' | 'name' | 'type' | 'color' | 'icon'>;
+export type TransactionCategory = Pick<
+  Category,
+  'id' | 'name' | 'type' | 'color' | 'icon' | 'is_default'
+>;
 
 export type TransactionWithCategory = Tables<'transactions'> & {
   category: TransactionCategory;

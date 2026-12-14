@@ -20,7 +20,7 @@ export function useTransaction(
     queryFn: async () => {
       const { data, error } = await supabase
         .from('transactions')
-        .select('*, category:categories!category_id(id, name, type, color, icon)')
+        .select('*, category:categories!category_id(id, name, type, color, icon, is_default)')
         .eq('workspace_id', workspaceId!)
         .eq('id', id!)
         .maybeSingle();

@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { getCategoryIconSvg } from '@/lib/category-icons';
 import type { TransactionCategory } from '@/types/transaction';
+import { getCategoryDisplayName, type NamedCategory } from '@/utils/category-name';
 
 interface CategoryIconProps {
   icon: string | null;
@@ -34,7 +35,7 @@ export function CategoryIcon({ icon, color, className }: CategoryIconProps) {
 }
 
 interface CategoryLabelProps {
-  category: Pick<TransactionCategory, 'name' | 'color' | 'icon'>;
+  category: NamedCategory & Pick<TransactionCategory, 'color' | 'icon'>;
   className?: string;
 }
 
@@ -42,7 +43,7 @@ export function CategoryLabel({ category, className }: CategoryLabelProps) {
   return (
     <span className={cn('flex min-w-0 items-center gap-2', className)}>
       <CategoryIcon icon={category.icon} color={category.color} />
-      <span className="truncate">{category.name}</span>
+      <span className="truncate">{getCategoryDisplayName(category)}</span>
     </span>
   );
 }

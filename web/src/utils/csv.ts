@@ -1,20 +1,30 @@
+import { copy } from '@/locales';
 import type { DateRange, TransactionWithCategory } from '@/types/transaction';
+import { getCategoryDisplayName } from '@/utils/category-name';
 import { currencyDecimals } from '@/utils/currency';
 import { getDaysInMonth, toDateKey } from '@/utils/date';
+import { interpolate } from '@/utils/string';
 
 /** Excel reads a CSV as UTF-8 (instead of the local code page) only when it starts with this. */
 export const CSV_BOM = '﻿';
 const CRLF = '\r\n';
 
-/** Header cells of the export. The home-currency column is named after the workspace currency. */
-export const CSV_HEADERS = [
-  'Date',
-  'Description',
-  'Category',
-  'Type',
-  'Amount',
-  'Currency',
-] as const;
+/**
+ * Header cells of the export in the app language. The home-currency column is named after the
+ * workspace currency.
+ */
+export function csvHeaders(home: string | null): string[] {
+  const t = copy.transactions.csv;
+  return [
+    t.date,
+    t.description,
+    t.category,
+    t.type,
+    t.amount,
+    t.currency,
+    home ? interpolate(t.amountHome, { currency: home }) : t.amountHomeUnknown,
+  ];
+}
 
 /** Characters that make a spreadsheet read a text cell as a formula (OWASP CSV injection). */
 const FORMULA_TRIGGER = /^[=+\-@\t\r]/;
@@ -47,9 +57,16 @@ export function formatCsvAmount(value: number, currency: string): string {
   return /^-0(\.0+)?$/.test(text) ? text.slice(1) : text;
 }
 
+/** The type as the person reads it in the app language; anything unexpected is written as is. */
+function typeLabel(type: string): string {
+  if (type === 'income') return copy.transactions.csv.income;
+  if (type === 'expense') return copy.transactions.csv.expense;
+  return type;
+}
+
 /**
  * CSV text for the given rows, in the order given: UTF-8 BOM, a header row, then one CRLF
- * terminated row each. Columns: Date (YYYY-MM-DD), Description, Category, Type, Amount and
+ * terminated row each, worded in the app language. Columns: Date (YYYY-MM-DD), Description, Category, Type, Amount and
  * Currency (the amount as entered), and the amount in the workspace's currency. The latter is
  * the conversion stored on the transaction when it was saved, so no extra lookup is needed.
  */
@@ -58,11 +75,8 @@ export function buildTransactionsCsv(
   homeCurrency: string | null,
 ): string {
   const home = homeCurrency ?? transactions[0]?.home_currency ?? null;
-  const header = [
-    ...CSV_HEADERS,
-    // A currency code cannot start a formula, but the header is escaped the same way anyway.
-    home ? `Amount (${home})` : 'Amount (home currency)',
-  ].map(textCell);
+  // A currency code cannot start a formula, but the header is escaped the same way anyway.
+  const header = csvHeaders(home).map(textCell);
 
   const rows = transactions.map((tx) => {
     const homeAmount =
@@ -70,8 +84,8 @@ export function buildTransactionsCsv(
     return [
       toDateKey(tx.date),
       textCell(tx.description),
-      textCell(tx.category.name),
-      textCell(tx.type),
+      textCell(getCategoryDisplayName(tx.category)),
+      textCell(typeLabel(tx.type)),
       formatCsvAmount(tx.amount, tx.currency),
       textCell(tx.currency),
       homeAmount,

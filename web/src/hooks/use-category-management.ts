@@ -14,6 +14,7 @@ import { CATEGORY_COLORS } from '@/lib/category-colors';
 import { copy } from '@/locales';
 import type { Category, TransactionType } from '@/types/transaction';
 import { groupCategoriesByType, normalizeCategoryName, toIconValue } from '@/utils/category';
+import { isCategoryRename } from '@/utils/category-name';
 
 const t = copy.categories;
 
@@ -73,7 +74,7 @@ export function useCategoryManagement() {
       toast.error(t.invalidName, { description: t.invalidNameMessage });
       return;
     }
-    if (name !== category.name) update(category, { name });
+    if (isCategoryRename(category, name)) update(category, { name });
   };
 
   const changeIcon = (category: Category, iconName: string) => {

@@ -1,4 +1,5 @@
 import type { Category, TransactionType } from '@/types/transaction';
+import { getCategoryDisplayName } from '@/utils/category-name';
 
 /**
  * Categories matching a search, ordered for the picker: the preferred type's categories
@@ -11,10 +12,16 @@ export function filterCategories(
 ): Category[] {
   const needle = query.trim().toLowerCase();
   return categories
-    .filter((category) => !needle || category.name.toLowerCase().includes(needle))
+    .filter(
+      (category) => !needle || getCategoryDisplayName(category).toLowerCase().includes(needle),
+    )
     .sort((a, b) => {
       const rank = Number(a.type !== preferredType) - Number(b.type !== preferredType);
-      return rank !== 0 ? rank : a.type.localeCompare(b.type) || a.name.localeCompare(b.name);
+      if (rank !== 0) return rank;
+      return (
+        a.type.localeCompare(b.type) ||
+        getCategoryDisplayName(a).localeCompare(getCategoryDisplayName(b))
+      );
     });
 }
 
