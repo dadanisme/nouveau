@@ -17,11 +17,13 @@ import { ScreenPlaceholder } from '@/components/screen-placeholder';
 import type { FormSymbol } from '@/components/native-form-types';
 import { useLanguage } from '@/contexts/language';
 import { useProofDownload } from '@/hooks/use-proof-download';
+import { useProofPdfCache } from '@/hooks/use-proof-pdf-cache';
 import { useProofs } from '@/hooks/use-proofs';
 import { useSymbolIcon } from '@/hooks/use-symbol-icon';
 import { useSystemColors } from '@/hooks/use-system-colors';
 import { k } from '@/locales/keys';
 import { isSaveableImage } from '@/utils/file';
+import { getPdfCacheKey, isLocalPdfUri } from '@/utils/pdf-cache';
 
 const SYMBOLS = {
   warning: { sf: 'exclamationmark.triangle', material: 'warning' },
@@ -45,6 +47,7 @@ export default function ProofViewerScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: proofs, isLoading, error } = useProofs(transactionId);
+  const pdfCache = useProofPdfCache(proofs);
   const { isSaving, isSharing, saveAllToPhotos, share } = useProofDownload();
   const { t } = useLanguage();
   const { groupedBackground, cellBackground } = useSystemColors();
@@ -55,7 +58,7 @@ export default function ProofViewerScreen() {
   const hasImages = proofs?.some((p) => isSaveableImage(p.mimeType)) ?? false;
   const isBusy = isSaving || isSharing;
 
-  const contentWidth = width - MARGIN * 2;
+  const contentWidth = Math.max(0, width - MARGIN * 2);
   const [webviewHeights, setWebviewHeights] = useState<Record<string, number>>({});
   const [imageAspectRatios, setImageAspectRatios] = useState<Record<string, number>>({});
   const [pdfLoaded, setPdfLoaded] = useState<Record<string, boolean>>({});
@@ -160,26 +163,46 @@ export default function ProofViewerScreen() {
                   />
                 </View>
               ) : proof.mimeType === 'application/pdf' ? (
-                pdfErrors[proof.id] ? (
-                  <View style={styles.placeholderCell}>
-                    <ScreenPlaceholder title={t(k.proofs.pdfFailed)} symbol={SYMBOLS.warning} />
-                  </View>
-                ) : (
-                  <View style={{ width: contentWidth, height: DOCUMENT_HEIGHT }}>
-                    <PdfView
-                      uri={proof.url}
-                      fitMode="width"
-                      style={styles.fill}
-                      onLoadComplete={() => setPdfLoaded((prev) => ({ ...prev, [proof.id]: true }))}
-                      onError={() => setPdfErrors((prev) => ({ ...prev, [proof.id]: true }))}
-                    />
-                    {!pdfLoaded[proof.id] && (
-                      <View style={styles.overlay}>
-                        <ActivityIndicator size="large" />
+                (() => {
+                  const pdfKey = getPdfCacheKey(proof.id, proof.url);
+                  const cachedPdf = pdfCache[pdfKey];
+                  const localPdfUri = isLocalPdfUri(proof.url)
+                    ? proof.url.trim()
+                    : cachedPdf?.status === 'ready'
+                      ? cachedPdf.uri
+                      : undefined;
+                  const hasPdfError = cachedPdf?.status === 'error' || pdfErrors[pdfKey];
+
+                  if (hasPdfError) {
+                    return (
+                      <View style={styles.placeholderCell}>
+                        <ScreenPlaceholder title={t(k.proofs.pdfFailed)} symbol={SYMBOLS.warning} />
                       </View>
-                    )}
-                  </View>
-                )
+                    );
+                  }
+
+                  return (
+                    <View style={{ width: contentWidth, height: DOCUMENT_HEIGHT }}>
+                      {localPdfUri ? (
+                        <PdfView
+                          key={pdfKey}
+                          uri={localPdfUri}
+                          fitMode="width"
+                          style={[styles.fill, { backgroundColor: 'transparent' }]}
+                          onLoadComplete={() =>
+                            setPdfLoaded((prev) => ({ ...prev, [pdfKey]: true }))
+                          }
+                          onError={() => setPdfErrors((prev) => ({ ...prev, [pdfKey]: true }))}
+                        />
+                      ) : null}
+                      {(!localPdfUri || !pdfLoaded[pdfKey]) && (
+                        <View style={styles.overlay}>
+                          <ActivityIndicator size="large" />
+                        </View>
+                      )}
+                    </View>
+                  );
+                })()
               ) : (
                 <View style={styles.placeholderCell}>
                   <ScreenPlaceholder
