@@ -123,7 +123,7 @@ export function DraftRow({ draft, state, categories, homeCurrency, rowCount }: D
           className="flex h-8 w-full items-center justify-between gap-1 px-2 outline-none hover:bg-muted"
         >
           <TypeLabel type={draft.type} />
-          <ArrowLeftRightIcon className="size-3 text-muted-foreground" />
+          <ArrowLeftRightIcon className="size-3 shrink-0 text-muted-foreground" />
         </button>
       </td>
 

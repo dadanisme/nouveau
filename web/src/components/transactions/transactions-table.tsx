@@ -24,7 +24,7 @@ const COLUMN_WIDTHS: Record<TransactionColumnId, string | undefined> = {
   date: '128px',
   description: undefined,
   category: '208px',
-  type: '104px',
+  type: '140px',
   amount: '200px',
   actions: '40px',
 };
@@ -61,7 +61,7 @@ function SkeletonRows() {
         <Skeleton className="h-3.5 w-28" />
       </td>
       <td className={cn(CELL_CLASS, 'border-l px-2')}>
-        <Skeleton className="h-3.5 w-14" />
+        <Skeleton className="h-3.5 w-20" />
       </td>
       <td className={cn(CELL_CLASS, 'border-l px-2')}>
         <Skeleton className="ml-auto h-3.5 w-24" />
