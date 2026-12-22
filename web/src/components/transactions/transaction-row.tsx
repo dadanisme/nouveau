@@ -79,15 +79,21 @@ export function CellButton({ onClick, className, title, children }: CellButtonPr
   );
 }
 
-export function TypeLabel({ type }: { type: TransactionType | string }) {
+export function TypeLabel({
+  type,
+  className,
+}: {
+  type: TransactionType | string;
+  className?: string;
+}) {
   const isIncome = type === 'income';
   return (
-    <span className="flex items-center gap-1.5 text-muted-foreground">
+    <span className={cn('flex min-w-0 items-center gap-1.5 text-muted-foreground', className)}>
       <span
         aria-hidden
-        className={cn('size-1.5 rounded-full', isIncome ? 'bg-income' : 'bg-expense')}
+        className={cn('size-1.5 shrink-0 rounded-full', isIncome ? 'bg-income' : 'bg-expense')}
       />
-      {isIncome ? t.income : t.expense}
+      <span className="truncate">{isIncome ? t.income : t.expense}</span>
     </span>
   );
 }

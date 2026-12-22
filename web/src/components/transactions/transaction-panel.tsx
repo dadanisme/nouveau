@@ -166,8 +166,8 @@ function PanelBody({
 
         <Field label={t.fields.type} readOnly>
           <span className="flex items-center gap-2" title={t.typeHint}>
-            <TypeLabel type={transaction.type} />
-            <span className="text-xs text-muted-foreground">· {t.typeHint}</span>
+            <TypeLabel type={transaction.type} className="shrink-0" />
+            <span className="truncate text-xs text-muted-foreground">· {t.typeHint}</span>
           </span>
         </Field>
 
